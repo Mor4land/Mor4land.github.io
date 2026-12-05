@@ -47,6 +47,7 @@ function buildDossier(project: ProjectItem): HTMLElement {
   grid.className = 'dossier-grid';
 
   const left = document.createElement('div');
+  left.className = 'dossier-left';
   const narrative = document.createElement('p');
   narrative.className = 'dossier-narrative';
   narrative.textContent = project.details[currentLang];

@@ -1,9 +1,9 @@
 :root {
-  /* Color Palette — Cold Obsidian + Ice Silver + Optical Blue */
-  --bg-obsidian: #0b0d10;
-  --bg-surface: #11151c;
-  --bg-surface-hover: #161b24;
-  --bg-drawer: #0f1319;
+  /* Color Palette — Neutral Obsidian + Bright Silver */
+  --bg-obsidian: #0b0c0e;
+  --bg-surface: #121316;
+  --bg-surface-hover: #181a1e;
+  --bg-drawer: #101114;
 
   --text-primary: #e8ecf2;
   --text-secondary: #98a2b3;

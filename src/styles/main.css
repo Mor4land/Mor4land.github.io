@@ -398,14 +398,14 @@ button {
 
 .work-item.is-expanded {
   border-radius: var(--radius-md);
-  background-color: rgba(18, 22, 30, 0.72);
+  background-color: rgba(16, 17, 20, 0.82);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
     0 24px 54px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(22px) saturate(1.18);
-  -webkit-backdrop-filter: blur(22px) saturate(1.18);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
 .work-row {
@@ -502,7 +502,7 @@ button {
 .work-dossier-inner {
   overflow: hidden;
   min-height: 0;
-  padding-inline: 4px;
+  padding-inline: 12px;
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -516,7 +516,13 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
   gap: 2rem 3.5rem;
-  align-items: start;
+  align-items: stretch;
+}
+
+.dossier-left {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .dossier-right {
@@ -647,7 +653,8 @@ button {
 }
 
 .dossier-links {
-  margin-top: 1.5rem;
+  margin-top: auto;
+  padding-top: 2rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;

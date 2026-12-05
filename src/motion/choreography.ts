@@ -28,7 +28,9 @@ function initVelocitySkew(lenis: Lenis): void {
 function initMagneticButtons(): void {
   if (!window.matchMedia('(pointer: fine)').matches) return;
 
-  document.querySelectorAll<HTMLElement>('.btn-primary, .btn-ghost, .footer-link').forEach((btn) => {
+  document
+    .querySelectorAll<HTMLElement>('.hero-cta-row .btn-primary, .hero-cta-row .btn-ghost, .footer-link')
+    .forEach((btn) => {
     const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power3.out' });
     const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power3.out' });
 

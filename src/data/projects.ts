@@ -53,7 +53,6 @@ export const projects: ProjectItem[] = [
         detail: { en: 'User sessions, diary entries & notifications', ru: 'Сессии пользователей, записи и уведомления' },
       },
     ],
-    repoUrl: 'https://github.com/Mor4land/MirageDiary',
     botUrl: 'https://t.me/mydiaryschool_bot',
     botLabel: '@mydiaryschool_bot',
   },
@@ -159,7 +158,6 @@ export const projects: ProjectItem[] = [
         detail: { en: 'Schema-driven DB & production deploy', ru: 'Схема БД и продакшн-деплой на Vercel' },
       },
     ],
-    repoUrl: 'https://github.com/Mor4land/MirageVisuals-Site',
     liveUrl: 'https://project-v6ks2.vercel.app',
   },
   {
@@ -193,6 +191,5 @@ export const projects: ProjectItem[] = [
         detail: { en: 'Structured output & presets', ru: 'Структурированный вывод и пресеты' },
       },
     ],
-    repoUrl: 'https://github.com/Mor4land/miragestudio',
   },
 ];
