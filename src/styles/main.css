@@ -377,14 +377,19 @@ main,
 
 .work-item.is-expanded {
   border-radius: var(--radius-md);
-  background-color: rgba(16, 17, 20, 0.82);
+  background-color: rgba(24, 26, 31, 0.48);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
     0 24px 54px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
 }
 
 .work-row {
@@ -465,12 +470,12 @@ main,
   background-color: var(--accent-ice-dim);
 }
 
-/* Expanded Editorial Dossier (smooth CSS Grid 0fr -> 1fr expansion, zero jump) */
+/* Expanded Editorial Dossier (100% interruptible smooth CSS Grid transition) */
 .work-dossier {
   display: grid;
   grid-template-rows: 0fr;
   padding: 0 1.25rem;
-  transition: grid-template-rows 0.38s var(--ease-out-expo), padding-bottom 0.38s var(--ease-out-expo);
+  transition: grid-template-rows 0.48s var(--ease-out-expo), padding-bottom 0.48s var(--ease-out-expo);
 }
 
 .work-item.is-expanded .work-dossier {
@@ -483,11 +488,13 @@ main,
   min-height: 0;
   padding-inline: 12px;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transform: translateY(8px);
+  transition: opacity 0.36s ease, transform 0.48s var(--ease-out-expo);
 }
 
 .work-item.is-expanded .work-dossier-inner {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .dossier-grid {

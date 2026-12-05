@@ -2,7 +2,6 @@ import { buildProjectPreview } from './components/projectPreview';
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
 import {
-  animateDossierContent,
   animateLanguageSwap,
   initChoreography,
   initSmoothScroll,
@@ -134,7 +133,6 @@ function toggleWorkItem(list: HTMLElement, targetItem: HTMLElement, project: Pro
   });
 
   list.classList.toggle('has-expanded', nextExpand);
-  if (nextExpand) animateDossierContent(targetItem);
 }
 
 function renderWorks(): void {

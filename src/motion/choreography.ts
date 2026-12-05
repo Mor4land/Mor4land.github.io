@@ -117,17 +117,6 @@ export function initChoreography(): void {
   });
 }
 
-export function animateDossierContent(item: HTMLElement): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const inner = item.querySelector('.work-dossier-inner');
-  if (!inner) return;
-  gsap.fromTo(
-    inner,
-    { y: 8 },
-    { y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' }
-  );
-}
-
 export function animateLanguageSwap(onSwap: () => void): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     onSwap();
