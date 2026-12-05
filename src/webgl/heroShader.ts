@@ -54,9 +54,12 @@ const FRAGMENT_SHADER = `
     vec2 dir = (p - mouse) / max(dist, 0.14);
     vec2 warped = p - dir * lens * 0.35;
 
-    float t = u_time * 0.16 + u_scroll * 0.8;
+    float t = u_time * 0.16 + u_scroll * 0.45;
     float q = fbm(warped * 2.1 + vec2(t, -t * 0.6));
     float r = fbm(warped * 3.0 + vec2(q * 1.9 - t * 0.4, q * 1.5 + t * 0.3));
+
+    // Gently calm intensity as user scrolls down past Hero
+    float scrollCalm = mix(1.0, 0.38, smoothstep(0.0, 1.1, u_scroll));
 
     float caustic = smoothstep(0.42, 0.80, r);
     float rim = smoothstep(0.50, 0.90, q * r * 1.95);
@@ -66,10 +69,10 @@ const FRAGMENT_SHADER = `
     vec3 iceBlue  = vec3(0.880, 0.905, 0.940);
     vec3 silver   = vec3(0.960, 0.970, 0.985);
 
-    vec3 col = mix(obsidian, slate, smoothstep(0.14, 0.72, q));
-    col += iceBlue * caustic * 0.30;
-    col += silver * rim * 0.20;
-    col += iceBlue * lens * 0.36;
+    vec3 col = mix(obsidian, slate, smoothstep(0.14, 0.72, q) * scrollCalm);
+    col += iceBlue * caustic * 0.30 * scrollCalm;
+    col += silver * rim * 0.20 * scrollCalm;
+    col += iceBlue * lens * 0.36 * scrollCalm;
 
     float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * 0.018;
     col += grain;
@@ -169,7 +172,6 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
   const u = getUniforms(gl, program);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ptr = { targetX: 0.55, targetY: 0.52, x: 0.55, y: 0.52, vel: 0 };
-  let isVisible = true;
   let rafId = 0;
 
   const onPointerMove = (e: PointerEvent) => {
@@ -187,7 +189,8 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
     ptr.y += (ptr.targetY - ptr.y) * 0.08;
     ptr.vel *= 0.92;
 
-    const scrollProgress = Math.min(1.5, window.scrollY / Math.max(window.innerHeight, 1));
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const scrollProgress = Math.min(2.0, (window.scrollY / maxScroll) * 2.0);
     gl.uniform2f(u.res, canvas.width, canvas.height);
     gl.uniform1f(u.time, timeMs * 0.001);
     gl.uniform2f(u.pointer, ptr.x, ptr.y);
@@ -197,17 +200,9 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
   };
 
   const tick = (now: number) => {
-    if (isVisible && !document.hidden) renderFrame(now);
+    if (!document.hidden) renderFrame(now);
     if (!reducedMotion) rafId = requestAnimationFrame(tick);
   };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      isVisible = entries[0]?.isIntersecting ?? true;
-    },
-    { threshold: 0.05 }
-  );
-  observer.observe(canvas);
 
   const onResize = () => syncCanvasSize(gl, canvas);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -219,7 +214,6 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
 
   return () => {
     cancelAnimationFrame(rafId);
-    observer.disconnect();
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('resize', onResize);
   };

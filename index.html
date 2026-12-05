@@ -12,13 +12,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=Michroma&family=Unbounded:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=Oswald:wght@500;600;700&family=Unbounded:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/styles/tokens.css" />
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
+    <canvas id="hero-canvas" class="page-shader" aria-hidden="true"></canvas>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#works" data-i18n="skip">Skip to works</a>
 
@@ -52,7 +53,6 @@
 
     <main id="top">
       <section class="hero" aria-label="Introduction">
-        <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
         <div class="hero-vignette" aria-hidden="true"></div>
 
         <div class="container hero-content">
@@ -68,9 +68,6 @@
       </section>
 
       <section class="section works-section" id="works" aria-labelledby="works-heading">
-        <div class="works-shader-sticky" aria-hidden="true">
-          <canvas id="works-ambient-canvas" class="works-ambient-canvas"></canvas>
-        </div>
         <div class="container works-container">
           <div class="section-head">
             <h2 class="section-title" id="works-heading" data-i18n="works.title">Selected Works</h2>

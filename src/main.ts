@@ -8,7 +8,6 @@ import {
   initSmoothScroll,
 } from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
-import { initWorksShader } from './webgl/worksShader';
 
 let currentLang: Lang = (localStorage.getItem('mor4land-lang') as Lang) || 'en';
 if (currentLang !== 'en' && currentLang !== 'ru') {
@@ -201,9 +200,6 @@ function bootstrap(): void {
 
   const heroCanvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
   if (heroCanvas) initHeroShader(heroCanvas);
-
-  const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
-  if (worksCanvas) initWorksShader(worksCanvas);
 
   initSmoothScroll();
   initChoreography();
