@@ -370,17 +370,17 @@ button {
 }
 
 .works-list {
-  border-top: 1px solid var(--border-hairline);
+  display: grid;
+  gap: 0.35rem;
 }
 
 .work-item {
   position: relative;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
-  border-bottom-color: var(--border-hairline);
   background-color: transparent;
-  transition: opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, border-radius 0.3s ease;
+  transition: opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .work-item::before {
@@ -391,7 +391,7 @@ button {
   opacity: 0;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(241, 245, 249, 0.09),
+    rgba(241, 245, 249, 0.11),
     transparent 68%
   );
   transition: opacity 0.3s ease;
@@ -406,9 +406,10 @@ button {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(241, 245, 249, 0.5),
-    transparent 70%
+    300px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, 0.72),
+    rgba(241, 245, 249, 0.22) 48%,
+    transparent 76%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -417,7 +418,7 @@ button {
 }
 
 .work-item.is-expanded::before,
-.work-item.is-expanded:hover::after {
+.work-item.is-expanded::after {
   opacity: 1;
 }
 
@@ -431,8 +432,12 @@ button {
 
 .work-item.is-expanded {
   border-radius: var(--radius-md);
-  background-color: rgba(16, 20, 27, 0.72);
-  border-color: var(--accent-ice-border);
+  background-color: rgba(18, 22, 30, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 54px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(22px) saturate(1.18);
   -webkit-backdrop-filter: blur(22px) saturate(1.18);
 }
@@ -446,11 +451,11 @@ button {
   align-items: center;
   width: 100%;
   text-align: left;
-  padding: 1.65rem 1.25rem;
+  padding: 1.45rem 1.25rem;
 }
 
-.work-item:not(.is-expanded) .work-row:hover {
-  background-color: rgba(241, 245, 249, 0.025);
+.work-item:not(.is-expanded):hover {
+  background-color: rgba(241, 245, 249, 0.035);
 }
 
 .work-year {
@@ -540,8 +545,7 @@ button {
 }
 
 .dossier-grid {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-hairline);
+  padding-top: 1.25rem;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
   gap: 2rem 3.5rem;
@@ -570,25 +574,14 @@ button {
 
 .dossier-layers {
   display: grid;
-  gap: 0.1rem;
+  gap: 0.85rem;
 }
 
 .dossier-layer-row {
   display: grid;
-  grid-template-columns: 145px minmax(0, 1fr);
-  gap: 0.75rem 1.25rem;
-  padding-block: 0.85rem;
-  border-bottom: 1px solid var(--border-hairline);
+  grid-template-columns: 155px minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
   align-items: baseline;
-}
-
-.dossier-layer-row:first-child {
-  padding-top: 0;
-}
-
-.dossier-layer-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
 }
 
 .dossier-layer-name {
@@ -620,12 +613,11 @@ button {
 }
 
 .stack-panel {
-  border-top: 1px solid var(--border-strong);
-  padding-top: 1.5rem;
+  padding-top: 0.5rem;
 }
 
 .stack-heading {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.4rem;
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 700;
@@ -637,19 +629,12 @@ button {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1.15rem;
+  gap: 1.5rem;
 }
 
 .stack-list li {
-  padding-top: 1.15rem;
-  border-top: 1px solid var(--border-hairline);
   display: grid;
-  gap: 0.3rem;
-}
-
-.stack-list li:first-child {
-  padding-top: 0;
-  border-top: none;
+  gap: 0.35rem;
 }
 
 .stack-head {
