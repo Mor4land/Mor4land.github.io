@@ -1,6 +1,6 @@
-import { initArchitectureStage, type ArchStageController } from './arch/architectureStage';
 import { copy, type Lang } from './data/i18n';
-import { projects, type EffectMode, type ProjectItem } from './data/projects';
+import { projects, type ProjectItem } from './data/projects';
+import { initAmbientCanvas, type AmbientController } from './motion/ambientCanvas';
 import { animateDrawerOpen, initChoreography } from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
 
@@ -10,9 +10,7 @@ if (currentLang !== 'en' && currentLang !== 'ru') {
 }
 
 let activeProjectId: string | null = null;
-let selectedArchProject: ProjectItem = projects[0];
-let selectedEffect: EffectMode = projects[0].defaultEffect;
-let archStage: ArchStageController | null = null;
+let ambient: AmbientController | null = null;
 let lastFocusedElement: HTMLElement | null = null;
 
 function applyLanguage(lang: Lang): void {
@@ -31,8 +29,6 @@ function applyLanguage(lang: Lang): void {
   });
 
   renderWorks();
-  renderArchLayers(null);
-  archStage?.setLang(lang);
 
   if (activeProjectId) {
     const project = projects.find((p) => p.id === activeProjectId);
@@ -79,72 +75,15 @@ function renderWorks(): void {
     action.textContent = inspectLabel;
 
     btn.append(year, main, summary, action);
+    btn.addEventListener('pointerenter', () => {
+      ambient?.setMode(project.defaultEffect);
+      ambient?.setHoverIntensity(true);
+    });
+    btn.addEventListener('pointerleave', () => {
+      ambient?.setHoverIntensity(false);
+    });
     btn.addEventListener('click', () => openDrawer(project, btn));
     list.appendChild(btn);
-  });
-}
-
-function renderArchTabs(): void {
-  const tabs = document.getElementById('arch-project-tabs');
-  if (!tabs) return;
-  tabs.innerHTML = '';
-
-  projects.forEach((project) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'arch-tab';
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(project.id === selectedArchProject.id));
-    btn.classList.toggle('is-active', project.id === selectedArchProject.id);
-    btn.textContent = project.title;
-
-    btn.addEventListener('click', () => {
-      selectedArchProject = project;
-      selectedEffect = project.defaultEffect;
-      archStage?.setProject(project);
-      syncEffectButtons();
-      renderArchTabs();
-      renderArchLayers(null);
-    });
-    tabs.appendChild(btn);
-  });
-}
-
-function syncEffectButtons(): void {
-  document.querySelectorAll<HTMLButtonElement>('.effect-btn').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.effect === selectedEffect);
-  });
-}
-
-function renderArchLayers(highlightedIdx: number | null): void {
-  const list = document.getElementById('arch-layer-list');
-  if (!list) return;
-  list.innerHTML = '';
-
-  selectedArchProject.nodes.forEach((node, idx) => {
-    const li = document.createElement('li');
-    li.className = 'arch-layer-item';
-    li.classList.toggle('is-highlighted', idx === highlightedIdx);
-
-    const meta = document.createElement('div');
-    meta.className = 'arch-layer-meta';
-
-    const name = document.createElement('span');
-    name.className = 'arch-layer-name';
-    name.textContent = node.label;
-
-    const tag = document.createElement('span');
-    tag.className = 'arch-layer-tag';
-    tag.textContent = node.layer[currentLang];
-
-    meta.append(name, tag);
-
-    const detail = document.createElement('p');
-    detail.className = 'arch-layer-detail';
-    detail.textContent = node.detail[currentLang];
-
-    li.append(meta, detail);
-    list.appendChild(li);
   });
 }
 
@@ -258,25 +197,8 @@ function bootstrap(): void {
   const heroCanvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
   if (heroCanvas) initHeroShader(heroCanvas);
 
-  const archCanvas = document.getElementById('arch-canvas') as HTMLCanvasElement | null;
-  if (archCanvas) {
-    archStage = initArchitectureStage(archCanvas, selectedArchProject, currentLang);
-    archStage?.onNodeHover((idx) => renderArchLayers(idx));
-  }
-
-  renderArchTabs();
-  syncEffectButtons();
-  renderArchLayers(null);
-
-  document.querySelectorAll<HTMLButtonElement>('.effect-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const effect = btn.dataset.effect as EffectMode | undefined;
-      if (!effect) return;
-      selectedEffect = effect;
-      archStage?.setEffect(effect);
-      syncEffectButtons();
-    });
-  });
+  const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
+  if (worksCanvas) ambient = initAmbientCanvas(worksCanvas);
 
   initChoreography();
 

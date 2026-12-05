@@ -3,23 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function registerBatchReveal(selector: string, start: string, yOffset: number, stagger: number): void {
-  ScrollTrigger.batch(selector, {
-    start,
-    once: true,
-    onEnter: (batch) => {
-      gsap.from(batch, {
-        y: yOffset,
-        autoAlpha: 0,
-        duration: 0.75,
-        stagger,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,visibility',
-      });
-    },
-  });
-}
-
 export function initChoreography(): void {
   const mm = gsap.matchMedia();
 
@@ -33,8 +16,20 @@ export function initChoreography(): void {
       .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.75 }, '-=0.6')
       .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.8 }, '-=0.4');
 
-    registerBatchReveal('.work-row', 'top 88%', 22, 0.08);
-    registerBatchReveal('.arch-stage', 'top 86%', 24, 0.1);
+    ScrollTrigger.batch('.work-row', {
+      start: 'top 88%',
+      once: true,
+      onEnter: (batch) => {
+        gsap.from(batch, {
+          y: 22,
+          autoAlpha: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+        });
+      },
+    });
   });
 }
 

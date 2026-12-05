@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/styles/tokens.css" />
@@ -30,7 +30,6 @@
 
         <nav class="site-nav" aria-label="Primary">
           <a href="#works" data-i18n="nav.works">Works</a>
-          <a href="#architecture" data-i18n="nav.arch">Architecture</a>
           <a href="#about" data-i18n="nav.about">About</a>
           <a href="#contact" data-i18n="nav.contact">Contact</a>
         </nav>
@@ -63,7 +62,7 @@
           </p>
           <div class="hero-cta-row">
             <a href="#works" class="btn-primary" data-i18n="hero.ctaPrimary">Explore Works</a>
-            <a href="#architecture" class="btn-ghost" data-i18n="hero.ctaSecondary">Inspect Architecture</a>
+            <a href="#about" class="btn-ghost" data-i18n="hero.ctaSecondary">Craft &amp; Stack</a>
           </div>
         </div>
 
@@ -74,7 +73,8 @@
       </section>
 
       <section class="section works-section" id="works" aria-labelledby="works-heading">
-        <div class="container">
+        <canvas id="works-ambient-canvas" class="works-ambient-canvas" aria-hidden="true"></canvas>
+        <div class="container works-container">
           <div class="section-head">
             <h2 class="section-title" id="works-heading" data-i18n="works.title">Selected Works</h2>
             <p class="section-desc" data-i18n="works.subtitle">
@@ -83,39 +83,6 @@
           </div>
 
           <div class="works-list" id="works-list" role="list"></div>
-        </div>
-      </section>
-
-      <section class="section arch-section" id="architecture" aria-labelledby="arch-heading">
-        <div class="container">
-          <div class="section-head">
-            <h2 class="section-title" id="arch-heading" data-i18n="arch.title">Project Architecture</h2>
-            <p class="section-desc" data-i18n="arch.subtitle">
-              Interactive system diagrams for each project, rendered with live optical lens, vector field, and harmonic motion engines. Hover nodes or switch render modes.
-            </p>
-          </div>
-
-          <div class="arch-toolbar">
-            <div class="arch-tabs" id="arch-project-tabs" role="tablist" aria-label="Project selector"></div>
-
-            <div class="arch-effects" role="group" aria-label="Render effect">
-              <span class="arch-effect-label" data-i18n="arch.effectLabel">Motion Mode</span>
-              <button type="button" class="effect-btn" data-effect="lens" data-i18n="arch.effectLens">Optical Lens</button>
-              <button type="button" class="effect-btn" data-effect="field" data-i18n="arch.effectField">Vector Field</button>
-              <button type="button" class="effect-btn" data-effect="wave" data-i18n="arch.effectWave">Harmonic</button>
-            </div>
-          </div>
-
-          <div class="arch-stage">
-            <div class="arch-canvas-wrap">
-              <canvas id="arch-canvas" class="arch-canvas" aria-label="Interactive project architecture diagram"></canvas>
-            </div>
-
-            <aside class="arch-sidebar">
-              <h3 class="arch-sidebar-title" data-i18n="arch.layersTitle">System Layers</h3>
-              <ul class="arch-layer-list" id="arch-layer-list"></ul>
-            </aside>
-          </div>
         </div>
       </section>
 
@@ -210,7 +177,7 @@
         <div class="drawer-tags" id="drawer-tags"></div>
 
         <div class="drawer-highlights">
-          <h3 class="drawer-subhead" data-i18n="drawer.arch">Architecture Flow</h3>
+          <h3 class="drawer-subhead" data-i18n="drawer.arch">Architecture</h3>
           <div class="drawer-arch-flow" id="drawer-arch-flow"></div>
         </div>
 

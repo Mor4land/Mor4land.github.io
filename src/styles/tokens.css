@@ -19,7 +19,6 @@
   /* Typography */
   --font-display: 'Syne', system-ui, -apple-system, sans-serif;
   --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Scale & Spacing */
   --container-max: 1180px;
