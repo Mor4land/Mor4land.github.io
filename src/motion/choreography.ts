@@ -48,20 +48,11 @@ export function initChoreography(): void {
 
 export function animateDossierContent(item: HTMLElement): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const parts = item.querySelectorAll(
-    '.dossier-narrative, .dossier-stack-line, .dossier-links, .dossier-layer-row'
-  );
+  const inner = item.querySelector('.work-dossier-inner');
+  if (!inner) return;
   gsap.fromTo(
-    parts,
-    { y: 10, autoAlpha: 0 },
-    {
-      y: 0,
-      autoAlpha: 1,
-      duration: 0.42,
-      stagger: 0.035,
-      delay: 0.06,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity,visibility',
-    }
+    inner,
+    { y: 8 },
+    { y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' }
   );
 }

@@ -342,8 +342,10 @@ button {
 }
 
 .work-item {
-  border-bottom: 1px solid var(--border-hairline);
-  transition: opacity 0.35s ease, background-color 0.3s ease, border-color 0.3s ease;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-hairline);
+  border-radius: var(--radius-md);
+  transition: opacity 0.3s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .works-list.has-expanded .work-item:not(.is-expanded) {
@@ -356,9 +358,7 @@ button {
 
 .work-item.is-expanded {
   background-color: #10141b;
-  border-radius: var(--radius-md);
-  margin-block: 0.65rem;
-  border: 1px solid var(--accent-ice-border);
+  border-color: var(--accent-ice-border);
 }
 
 .work-row {
@@ -439,12 +439,12 @@ button {
   background-color: var(--accent-ice-dim);
 }
 
-/* Expanded Editorial Dossier (smooth CSS Grid 0fr -> 1fr expansion, zero overlap) */
+/* Expanded Editorial Dossier (smooth CSS Grid 0fr -> 1fr expansion, zero jump) */
 .work-dossier {
   display: grid;
   grid-template-rows: 0fr;
   padding: 0 1.25rem;
-  transition: grid-template-rows 0.48s var(--ease-out-expo), padding-bottom 0.48s var(--ease-out-expo);
+  transition: grid-template-rows 0.38s var(--ease-out-expo), padding-bottom 0.38s var(--ease-out-expo);
 }
 
 .work-item.is-expanded .work-dossier {
@@ -455,6 +455,12 @@ button {
 .work-dossier-inner {
   overflow: hidden;
   min-height: 0;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.work-item.is-expanded .work-dossier-inner {
+  opacity: 1;
 }
 
 .dossier-grid {
