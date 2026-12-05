@@ -60,9 +60,7 @@ function buildDossier(project: ProjectItem): HTMLElement {
     botLink.target = '_blank';
     botLink.rel = 'noopener noreferrer';
     botLink.className = 'btn-primary';
-    botLink.textContent = project.botLabel
-      ? `${copy[currentLang]['drawer.bot']} (${project.botLabel})`
-      : copy[currentLang]['drawer.bot'];
+    botLink.textContent = project.botLabel ?? copy[currentLang]['drawer.bot'];
     links.appendChild(botLink);
   }
   if (project.liveUrl) {
