@@ -370,14 +370,58 @@ button {
 }
 
 .works-list {
-  border-top: 1px solid var(--border-hairline);
+  display: grid;
+  gap: 0.65rem;
 }
 
 .work-item {
-  border: 1px solid transparent;
-  border-bottom-color: var(--border-hairline);
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: rgba(16, 20, 27, 0.52);
+  backdrop-filter: blur(16px) saturate(1.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
   transition: opacity 0.3s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.work-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(241, 245, 249, 0.1),
+    transparent 68%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.work-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(241, 245, 249, 0.55),
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 0.3s ease;
+}
+
+.work-item:hover::before,
+.work-item:hover::after,
+.work-item.is-expanded::before {
+  opacity: 1;
 }
 
 .works-list.has-expanded .work-item:not(.is-expanded) {
@@ -389,12 +433,15 @@ button {
 }
 
 .work-item.is-expanded {
-  background-color: #10141b;
+  background-color: rgba(16, 20, 27, 0.78);
   border-color: var(--accent-ice-border);
+  backdrop-filter: blur(22px) saturate(1.18);
+  -webkit-backdrop-filter: blur(22px) saturate(1.18);
 }
 
 .work-row {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 76px minmax(0, 1.35fr) minmax(0, 1.4fr) auto;
   gap: 1rem 2rem;
@@ -402,11 +449,10 @@ button {
   width: 100%;
   text-align: left;
   padding: 1.65rem 1.25rem;
-  transition: background-color 0.25s ease;
 }
 
 .work-item:not(.is-expanded) .work-row:hover {
-  background-color: rgba(17, 21, 28, 0.65);
+  background-color: transparent;
 }
 
 .work-year {

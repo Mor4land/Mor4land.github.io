@@ -59,42 +59,17 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
-    vec2 m2 = uv - u_pointer;
+    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+    vec2 mouse = (u_pointer - 0.5) * vec2(aspect, 1.0);
 
-    // Rounded squircle lens (adapted from Shadertoy Liquid Glass)
-    float roundedBox = pow(abs(m2.x * aspect), 8.0) + pow(abs(m2.y), 8.0);
-    float rb1 = clamp((1.0 - roundedBox * 10000.0) * 8.0, 0.0, 1.0);
-    float rb2 = clamp((0.95 - roundedBox * 9500.0) * 16.0, 0.0, 1.0)
-              - clamp((0.9 - roundedBox * 9500.0) * 16.0, 0.0, 1.0);
-    float rb3 = clamp((1.5 - roundedBox * 11000.0) * 2.0, 0.0, 1.0)
-              - clamp((1.0 - roundedBox * 11000.0) * 2.0, 0.0, 1.0);
+    float d = length(p - mouse);
+    float sheen = exp(-d * 2.4) * 0.05 * u_hover;
 
     vec3 baseCol = sampleSurface(uv);
-    float transition = smoothstep(0.0, 1.0, rb1 + rb2) * u_hover;
+    float edgeFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
 
-    if (transition > 0.001) {
-      vec2 lens = (uv - 0.5) * (1.0 - roundedBox * 5000.0) + 0.5;
-      vec3 blurred = vec3(0.0);
-      float total = 0.0;
-
-      for (float x = -2.0; x <= 2.0; x += 1.0) {
-        for (float y = -2.0; y <= 2.0; y += 1.0) {
-          vec2 offset = vec2(x, y) * 1.1 / u_resolution.xy;
-          blurred += sampleSurface(offset + lens);
-          total += 1.0;
-        }
-      }
-      blurred /= total;
-
-      float gradient = clamp((clamp(m2.y, 0.0, 0.2) + 0.1) * 0.5, 0.0, 1.0)
-                     + clamp((clamp(-m2.y, -1000.0, 0.2) * rb3 + 0.1) * 0.5, 0.0, 1.0);
-
-      vec3 lighting = clamp(blurred + vec3(rb1) * gradient * 0.35 + vec3(rb2) * 0.28, 0.0, 1.0);
-      vec3 finalCol = mix(baseCol, lighting, transition);
-      gl_FragColor = vec4(finalCol, 1.0);
-    } else {
-      gl_FragColor = vec4(baseCol, 1.0);
-    }
+    vec3 finalCol = baseCol + vec3(0.92, 0.94, 0.97) * sheen * edgeFade;
+    gl_FragColor = vec4(finalCol, 1.0);
   }
 `;
 

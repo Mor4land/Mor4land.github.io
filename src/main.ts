@@ -184,6 +184,12 @@ function renderWorks(): void {
     trigger.append(year, main, summary, action);
     trigger.addEventListener('click', () => toggleWorkItem(list, item, project));
 
+    item.addEventListener('pointermove', (e) => {
+      const rect = item.getBoundingClientRect();
+      item.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      item.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    });
+
     item.append(trigger, buildDossier(project));
     list.appendChild(item);
   });
