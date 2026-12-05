@@ -6,35 +6,22 @@ import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 function initVelocitySkew(lenis: Lenis): void {
-  const skewTargets = () => document.querySelectorAll('.section-title, .work-title');
-  const clamp = gsap.utils.clamp(-2.2, 2.2);
-  let resetTimer = 0;
+  const progressBar = document.getElementById('scroll-progress');
+  const titles = Array.from(document.querySelectorAll<HTMLElement>('.section-title, .footer-title'));
+  const setters = titles.map((el) => gsap.quickTo(el, 'skewY', { duration: 0.35, ease: 'power3.out' }));
+  const clamp = gsap.utils.clamp(-1.8, 1.8);
 
   lenis.on('scroll', ({ velocity, progress }: { velocity: number; progress: number }) => {
     ScrollTrigger.update();
 
-    const progressBar = document.getElementById('scroll-progress');
     if (progressBar) {
       progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
     }
 
-    const skew = clamp(velocity * 0.12);
-    gsap.to(skewTargets(), {
-      skewY: skew,
-      duration: 0.25,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
-
-    window.clearTimeout(resetTimer);
-    resetTimer = window.setTimeout(() => {
-      gsap.to(skewTargets(), {
-        skewY: 0,
-        duration: 0.45,
-        ease: 'expo.out',
-        overwrite: 'auto',
-      });
-    }, 80);
+    const skew = Math.abs(velocity) < 0.05 ? 0 : clamp(velocity * 0.1);
+    for (let i = 0; i < setters.length; i++) {
+      setters[i](skew);
+    }
   });
 }
 

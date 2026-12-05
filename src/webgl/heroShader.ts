@@ -183,7 +183,6 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
   };
 
   const renderFrame = (timeMs: number) => {
-    syncCanvasSize(gl, canvas);
     ptr.x += (ptr.targetX - ptr.x) * 0.08;
     ptr.y += (ptr.targetY - ptr.y) * 0.08;
     ptr.vel *= 0.92;
