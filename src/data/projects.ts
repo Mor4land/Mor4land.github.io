@@ -18,6 +18,7 @@ export interface ProjectItem {
   liveUrl?: string;
   botUrl?: string;
   botLabel?: string;
+  previewImage?: string;
 }
 
 export const projects: ProjectItem[] = [

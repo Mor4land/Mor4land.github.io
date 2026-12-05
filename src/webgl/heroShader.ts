@@ -56,20 +56,20 @@ const FRAGMENT_SHADER = `
 
     float t = u_time * 0.16 + u_scroll * 0.8;
     float q = fbm(warped * 2.1 + vec2(t, -t * 0.6));
-    float r = fbm(warped * 2.8 + vec2(q * 1.8 - t * 0.4, q * 1.4 + t * 0.3));
+    float r = fbm(warped * 3.0 + vec2(q * 1.9 - t * 0.4, q * 1.5 + t * 0.3));
 
-    float caustic = smoothstep(0.46, 0.82, r);
-    float rim = smoothstep(0.55, 0.92, q * r * 1.85);
+    float caustic = smoothstep(0.42, 0.80, r);
+    float rim = smoothstep(0.50, 0.90, q * r * 1.95);
 
-    vec3 obsidian = vec3(0.043, 0.047, 0.055);
-    vec3 slate    = vec3(0.110, 0.120, 0.138);
-    vec3 iceBlue  = vec3(0.860, 0.885, 0.920);
-    vec3 silver   = vec3(0.950, 0.960, 0.980);
+    vec3 obsidian = vec3(0.038, 0.042, 0.050);
+    vec3 slate    = vec3(0.118, 0.130, 0.152);
+    vec3 iceBlue  = vec3(0.880, 0.905, 0.940);
+    vec3 silver   = vec3(0.960, 0.970, 0.985);
 
-    vec3 col = mix(obsidian, slate, smoothstep(0.18, 0.75, q));
-    col += iceBlue * caustic * 0.24;
-    col += silver * rim * 0.14;
-    col += iceBlue * lens * 0.32;
+    vec3 col = mix(obsidian, slate, smoothstep(0.14, 0.72, q));
+    col += iceBlue * caustic * 0.30;
+    col += silver * rim * 0.20;
+    col += iceBlue * lens * 0.36;
 
     float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * 0.018;
     col += grain;

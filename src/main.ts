@@ -1,3 +1,4 @@
+import { buildProjectPreview } from './components/projectPreview';
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
 import {
@@ -86,6 +87,11 @@ function buildDossier(project: ProjectItem): HTMLElement {
   left.append(narrative);
   if (links.childElementCount > 0) left.appendChild(links);
 
+  const right = document.createElement('div');
+  right.className = 'dossier-right';
+
+  const preview = buildProjectPreview(project, currentLang);
+
   const layers = document.createElement('div');
   layers.className = 'dossier-layers';
 
@@ -105,7 +111,8 @@ function buildDossier(project: ProjectItem): HTMLElement {
     layers.appendChild(row);
   });
 
-  grid.append(left, layers);
+  right.append(preview, layers);
+  grid.append(left, right);
   inner.appendChild(grid);
   dossier.appendChild(inner);
   return dossier;

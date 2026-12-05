@@ -518,6 +518,120 @@ button {
   align-items: start;
 }
 
+.dossier-right {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.preview-mock {
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 12, 16, 0.7);
+  overflow: hidden;
+}
+
+.preview-image-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.preview-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.78rem;
+}
+
+.preview-handle {
+  color: var(--accent-ice);
+  font-weight: 500;
+}
+
+.preview-badge {
+  color: var(--text-tertiary);
+}
+
+.preview-bot-body {
+  padding: 0.65rem 0.9rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.preview-bot-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.preview-muted {
+  color: var(--text-secondary);
+}
+
+.preview-voxel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  gap: 0.45rem;
+}
+
+.voxel-svg {
+  width: 112px;
+  height: 98px;
+}
+
+.preview-voxel-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.preview-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.preview-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(241, 245, 249, 0.25);
+}
+
+.preview-web-stage {
+  padding: 1.25rem 0.9rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.preview-web-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.preview-web-bars {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.preview-web-bars span {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(241, 245, 249, 0.12);
+  width: 72%;
+}
+
+.preview-web-bars span:last-child {
+  width: 46%;
+}
+
 .dossier-narrative {
   margin: 0;
   font-size: 1.02rem;
@@ -695,6 +809,19 @@ button {
   gap: 1rem;
   font-size: 0.84rem;
   color: var(--text-tertiary);
+}
+
+.footer-monument {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 13.8vw, 12.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  color: rgba(241, 245, 249, 0.08);
+  user-select: none;
+  overflow: hidden;
 }
 
 /* Responsive */
