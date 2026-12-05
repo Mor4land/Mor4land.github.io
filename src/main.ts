@@ -1,7 +1,7 @@
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
-import { initAmbientCanvas, type AmbientController } from './motion/ambientCanvas';
-import { flipWorkToggle, initChoreography, initCursorFollower } from './motion/choreography';
+import { initAmbientCanvas } from './motion/ambientCanvas';
+import { animateDossierContent, initChoreography } from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
 
 let currentLang: Lang = (localStorage.getItem('mor4land-lang') as Lang) || 'en';
@@ -10,7 +10,6 @@ if (currentLang !== 'en' && currentLang !== 'ru') {
 }
 
 let expandedId: string | null = null;
-let ambient: AmbientController | null = null;
 
 function applyLanguage(lang: Lang): void {
   currentLang = lang;
@@ -34,10 +33,12 @@ function buildDossier(project: ProjectItem): HTMLElement {
   const dossier = document.createElement('div');
   dossier.className = 'work-dossier';
 
+  const inner = document.createElement('div');
+  inner.className = 'work-dossier-inner';
+
   const grid = document.createElement('div');
   grid.className = 'dossier-grid';
 
-  // Left: narrative + stack + links
   const left = document.createElement('div');
   const narrative = document.createElement('p');
   narrative.className = 'dossier-narrative';
@@ -72,7 +73,6 @@ function buildDossier(project: ProjectItem): HTMLElement {
   left.append(narrative, stackLine);
   if (links.childElementCount > 0) left.appendChild(links);
 
-  // Right: clean System Layers table
   const layers = document.createElement('div');
   layers.className = 'dossier-layers';
 
@@ -93,8 +93,30 @@ function buildDossier(project: ProjectItem): HTMLElement {
   });
 
   grid.append(left, layers);
-  dossier.appendChild(grid);
+  inner.appendChild(grid);
+  dossier.appendChild(inner);
   return dossier;
+}
+
+function toggleWorkItem(list: HTMLElement, targetItem: HTMLElement, project: ProjectItem): void {
+  const nextExpand = expandedId !== project.id;
+  expandedId = nextExpand ? project.id : null;
+
+  list.querySelectorAll<HTMLElement>('.work-item').forEach((el) => {
+    const active = nextExpand && el === targetItem;
+    el.classList.toggle('is-expanded', active);
+    const btn = el.querySelector<HTMLButtonElement>('.work-row');
+    btn?.setAttribute('aria-expanded', String(active));
+    const badge = btn?.querySelector('.work-action');
+    if (badge) {
+      badge.textContent = active
+        ? copy[currentLang]['drawer.close']
+        : copy[currentLang]['works.inspect'];
+    }
+  });
+
+  list.classList.toggle('has-expanded', nextExpand);
+  if (nextExpand) animateDossierContent(targetItem);
 }
 
 function renderWorks(): void {
@@ -143,33 +165,7 @@ function renderWorks(): void {
       : copy[currentLang]['works.inspect'];
 
     trigger.append(year, main, summary, action);
-
-    trigger.addEventListener('pointerenter', () => {
-      ambient?.setMode(project.defaultEffect);
-      ambient?.setHoverIntensity(true);
-    });
-    trigger.addEventListener('pointerleave', () => {
-      ambient?.setHoverIntensity(false);
-    });
-
-    trigger.addEventListener('click', () => {
-      const nextExpand = expandedId !== project.id;
-      expandedId = nextExpand ? project.id : null;
-      ambient?.setMode(project.defaultEffect);
-      flipWorkToggle(list, item, nextExpand);
-
-      list.querySelectorAll<HTMLButtonElement>('.work-row').forEach((rowBtn) => {
-        const rowItem = rowBtn.closest('.work-item');
-        const active = nextExpand && rowItem === item;
-        rowBtn.setAttribute('aria-expanded', String(active));
-        const badge = rowBtn.querySelector('.work-action');
-        if (badge) {
-          badge.textContent = active
-            ? copy[currentLang]['drawer.close']
-            : copy[currentLang]['works.inspect'];
-        }
-      });
-    });
+    trigger.addEventListener('click', () => toggleWorkItem(list, item, project));
 
     item.append(trigger, buildDossier(project));
     list.appendChild(item);
@@ -192,9 +188,8 @@ function bootstrap(): void {
   if (heroCanvas) initHeroShader(heroCanvas);
 
   const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
-  if (worksCanvas) ambient = initAmbientCanvas(worksCanvas);
+  if (worksCanvas) initAmbientCanvas(worksCanvas);
 
-  initCursorFollower();
   initChoreography();
 
   document.getElementById('lang-toggle')?.addEventListener('click', () => {
@@ -205,14 +200,8 @@ function bootstrap(): void {
     if (e.key === 'Escape' && expandedId) {
       const list = document.getElementById('works-list');
       const current = list?.querySelector<HTMLElement>('.work-item.is-expanded');
-      if (list && current) {
-        expandedId = null;
-        flipWorkToggle(list, current, false);
-        const btn = current.querySelector<HTMLButtonElement>('.work-row');
-        btn?.setAttribute('aria-expanded', 'false');
-        const badge = btn?.querySelector('.work-action');
-        if (badge) badge.textContent = copy[currentLang]['works.inspect'];
-      }
+      const proj = projects.find((p) => p.id === expandedId);
+      if (list && current && proj) toggleWorkItem(list, current, proj);
     }
   });
 }

@@ -1,52 +1,8 @@
 import gsap from 'gsap';
-import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
-
-export function initCursorFollower(): void {
-  const ring = document.getElementById('cursor-ring');
-  const dot = document.getElementById('cursor-dot');
-  if (
-    !ring ||
-    !dot ||
-    !window.matchMedia('(pointer: fine)').matches ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return;
-  }
-
-  const rx = gsap.quickTo(ring, 'left', { duration: 0.35, ease: 'power3.out' });
-  const ry = gsap.quickTo(ring, 'top', { duration: 0.35, ease: 'power3.out' });
-  const dx = gsap.quickTo(dot, 'left', { duration: 0.08, ease: 'power2.out' });
-  const dy = gsap.quickTo(dot, 'top', { duration: 0.08, ease: 'power2.out' });
-
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      rx(e.clientX);
-      ry(e.clientY);
-      dx(e.clientX);
-      dy(e.clientY);
-    },
-    { passive: true }
-  );
-
-  document.addEventListener('pointerover', (e) => {
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('a, button, .work-row')) {
-      ring.classList.add('is-hovering');
-    }
-  });
-
-  document.addEventListener('pointerout', (e) => {
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('a, button, .work-row')) {
-      ring.classList.remove('is-hovering');
-    }
-  });
-}
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export function initChoreography(): void {
   const mm = gsap.matchMedia();
@@ -91,67 +47,22 @@ export function initChoreography(): void {
   });
 }
 
-export function flipWorkToggle(list: HTMLElement, targetItem: HTMLElement, expand: boolean): void {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const items = Array.from(list.querySelectorAll<HTMLElement>('.work-item'));
-
-  if (reduced) {
-    items.forEach((el) => {
-      el.classList.remove('is-expanded');
-      const d = el.querySelector<HTMLElement>('.work-dossier');
-      if (d) gsap.set(d, { height: 0, clearProps: 'clipPath' });
-    });
-    if (expand) {
-      targetItem.classList.add('is-expanded');
-      const d = targetItem.querySelector<HTMLElement>('.work-dossier');
-      if (d) gsap.set(d, { height: 'auto' });
+export function animateDossierContent(item: HTMLElement): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const parts = item.querySelectorAll(
+    '.dossier-narrative, .dossier-stack-line, .dossier-links, .dossier-layer-row'
+  );
+  gsap.fromTo(
+    parts,
+    { y: 10, autoAlpha: 0 },
+    {
+      y: 0,
+      autoAlpha: 1,
+      duration: 0.42,
+      stagger: 0.035,
+      delay: 0.06,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity,visibility',
     }
-    list.classList.toggle('has-expanded', expand);
-    return;
-  }
-
-  const state = Flip.getState(items);
-
-  items.forEach((el) => {
-    const dossier = el.querySelector<HTMLElement>('.work-dossier');
-    if (!dossier) return;
-    gsap.killTweensOf(dossier);
-
-    const isTarget = el === targetItem && expand;
-    if (isTarget) {
-      el.classList.add('is-expanded');
-      gsap.fromTo(
-        dossier,
-        { height: dossier.offsetHeight, clipPath: 'inset(0 0 100% 0)' },
-        {
-          height: 'auto',
-          clipPath: 'inset(0 0 0% 0)',
-          duration: 0.62,
-          ease: 'expo.out',
-          clearProps: 'clipPath',
-          onUpdate: () => ScrollTrigger.refresh(),
-        }
-      );
-    } else if (el.classList.contains('is-expanded')) {
-      gsap.to(dossier, {
-        height: 0,
-        clipPath: 'inset(0 0 100% 0)',
-        duration: 0.42,
-        ease: 'power3.inOut',
-        onComplete: () => {
-          el.classList.remove('is-expanded');
-          gsap.set(dossier, { clearProps: 'clipPath' });
-        },
-      });
-    }
-  });
-
-  list.classList.toggle('has-expanded', expand);
-
-  Flip.from(state, {
-    duration: 0.62,
-    ease: 'expo.out',
-    nested: true,
-    onComplete: () => ScrollTrigger.refresh(),
-  });
+  );
 }

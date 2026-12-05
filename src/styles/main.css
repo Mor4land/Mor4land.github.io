@@ -22,45 +22,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Optical Cursor Follower (fine pointer only) */
-.cursor-ring,
-.cursor-dot {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 90;
-  transform: translate(-50%, -50%);
-}
-
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor-ring {
-    display: block;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(124, 196, 255, 0.45);
-    transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo),
-      border-color 0.25s ease, background-color 0.25s ease;
-  }
-
-  .cursor-ring.is-hovering {
-    width: 48px;
-    height: 48px;
-    border-color: var(--accent-ice);
-    background-color: rgba(124, 196, 255, 0.08);
-  }
-
-  .cursor-dot {
-    display: block;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background-color: var(--accent-ice);
-  }
-}
-
 img,
 canvas,
 svg {
@@ -394,8 +355,7 @@ button {
 }
 
 .work-item.is-expanded {
-  background-color: rgba(15, 19, 25, 0.86);
-  border-bottom-color: var(--accent-ice-border);
+  background-color: #10141b;
   border-radius: var(--radius-md);
   margin-block: 0.65rem;
   border: 1px solid var(--accent-ice-border);
@@ -479,15 +439,22 @@ button {
   background-color: var(--accent-ice-dim);
 }
 
-/* Expanded Editorial Dossier (smooth height + clip morph) */
+/* Expanded Editorial Dossier (smooth CSS Grid 0fr -> 1fr expansion, zero overlap) */
 .work-dossier {
-  height: 0;
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 0fr;
   padding: 0 1.25rem;
+  transition: grid-template-rows 0.48s var(--ease-out-expo), padding-bottom 0.48s var(--ease-out-expo);
 }
 
 .work-item.is-expanded .work-dossier {
+  grid-template-rows: 1fr;
   padding-bottom: 2rem;
+}
+
+.work-dossier-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .dossier-grid {
