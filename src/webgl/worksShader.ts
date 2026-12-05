@@ -174,15 +174,7 @@ export function initWorksShader(canvas: HTMLCanvasElement): void {
     }
   };
 
-  new ResizeObserver(syncSize).observe(canvas);
-  new IntersectionObserver(
-    (entries) => {
-      isVisible = entries[0]?.isIntersecting ?? true;
-    },
-    { threshold: 0.02 }
-  ).observe(canvas);
-
-  const section = canvas.parentElement;
+  const section = canvas.closest<HTMLElement>('.works-section');
   section?.addEventListener(
     'pointermove',
     (e) => {
@@ -211,6 +203,17 @@ export function initWorksShader(canvas: HTMLCanvasElement): void {
     gl.uniform1f(uScroll, window.scrollY / Math.max(window.innerHeight, 1));
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
+
+  new ResizeObserver(() => {
+    syncSize();
+    renderFrame(performance.now());
+  }).observe(canvas);
+  new IntersectionObserver(
+    (entries) => {
+      isVisible = entries[0]?.isIntersecting ?? true;
+    },
+    { threshold: 0.01 }
+  ).observe(section ?? canvas);
 
   syncSize();
   if (reducedMotion) {

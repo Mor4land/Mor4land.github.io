@@ -342,17 +342,25 @@ button {
   line-height: 1.55;
 }
 
-/* Works — FLIP Expandable Editorial Index */
+/* Works — Expandable Editorial Index + Sticky WebGL Shader */
 .works-section {
-  overflow: hidden;
+  overflow-x: clip;
+}
+
+.works-shader-sticky {
+  position: sticky;
+  top: 0;
+  height: 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
 }
 
 .works-ambient-canvas {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  z-index: 0;
+  height: 100svh;
   pointer-events: none;
 }
 
