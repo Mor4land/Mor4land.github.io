@@ -58,18 +58,8 @@ const FRAGMENT_SHADER = `
 
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
-    vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-    vec2 mouse = (u_pointer - 0.5) * vec2(aspect, 1.0);
-
-    float d = length(p - mouse);
-    float sheen = exp(-d * 2.4) * 0.05 * u_hover;
-
     vec3 baseCol = sampleSurface(uv);
-    float edgeFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
-
-    vec3 finalCol = baseCol + vec3(0.92, 0.94, 0.97) * sheen * edgeFade;
-    gl_FragColor = vec4(finalCol, 1.0);
+    gl_FragColor = vec4(baseCol, 1.0);
   }
 `;
 
