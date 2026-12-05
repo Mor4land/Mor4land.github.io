@@ -370,19 +370,17 @@ button {
 }
 
 .works-list {
-  display: grid;
-  gap: 0.65rem;
+  border-top: 1px solid var(--border-hairline);
 }
 
 .work-item {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-hairline);
-  background-color: rgba(16, 20, 27, 0.52);
-  backdrop-filter: blur(16px) saturate(1.12);
-  -webkit-backdrop-filter: blur(16px) saturate(1.12);
-  transition: opacity 0.3s ease, background-color 0.25s ease, border-color 0.25s ease;
+  border-radius: 0;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-hairline);
+  background-color: transparent;
+  transition: opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, border-radius 0.3s ease;
 }
 
 .work-item::before {
@@ -392,8 +390,8 @@ button {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(241, 245, 249, 0.1),
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(241, 245, 249, 0.09),
     transparent 68%
   );
   transition: opacity 0.3s ease;
@@ -408,8 +406,8 @@ button {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(241, 245, 249, 0.55),
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(241, 245, 249, 0.5),
     transparent 70%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -418,9 +416,8 @@ button {
   transition: opacity 0.3s ease;
 }
 
-.work-item:hover::before,
-.work-item:hover::after,
-.work-item.is-expanded::before {
+.work-item.is-expanded::before,
+.work-item.is-expanded:hover::after {
   opacity: 1;
 }
 
@@ -433,7 +430,8 @@ button {
 }
 
 .work-item.is-expanded {
-  background-color: rgba(16, 20, 27, 0.78);
+  border-radius: var(--radius-md);
+  background-color: rgba(16, 20, 27, 0.72);
   border-color: var(--accent-ice-border);
   backdrop-filter: blur(22px) saturate(1.18);
   -webkit-backdrop-filter: blur(22px) saturate(1.18);
@@ -443,7 +441,7 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1.35fr) minmax(0, 1.4fr) auto;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.55fr) auto;
   gap: 1rem 2rem;
   align-items: center;
   width: 100%;
@@ -452,7 +450,7 @@ button {
 }
 
 .work-item:not(.is-expanded) .work-row:hover {
-  background-color: transparent;
+  background-color: rgba(241, 245, 249, 0.025);
 }
 
 .work-year {
@@ -763,7 +761,6 @@ button {
     padding-inline: 0.75rem;
   }
 
-  .work-year,
   .work-summary {
     grid-column: 1 / -1;
   }

@@ -155,10 +155,6 @@ function renderWorks(): void {
     trigger.className = 'work-row';
     trigger.setAttribute('aria-expanded', String(isExpanded));
 
-    const year = document.createElement('span');
-    year.className = 'work-year';
-    year.textContent = project.year;
-
     const main = document.createElement('div');
     main.className = 'work-main';
 
@@ -181,7 +177,7 @@ function renderWorks(): void {
       ? copy[currentLang]['drawer.close']
       : copy[currentLang]['works.inspect'];
 
-    trigger.append(year, main, summary, action);
+    trigger.append(main, summary, action);
     trigger.addEventListener('click', () => toggleWorkItem(list, item, project));
 
     item.addEventListener('pointermove', (e) => {
