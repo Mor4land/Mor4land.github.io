@@ -171,7 +171,7 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
 
   const u = getUniforms(gl, program);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ptr = { targetX: 0.55, targetY: 0.52, x: 0.55, y: 0.52, vel: 0 };
+  const ptr = { targetX: 0.55, targetY: 0.52, x: 0.55, y: 0.52, vel: 0, scroll: 0 };
   let rafId = 0;
 
   const onPointerMove = (e: PointerEvent) => {
@@ -189,13 +189,13 @@ export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
     ptr.y += (ptr.targetY - ptr.y) * 0.08;
     ptr.vel *= 0.92;
 
-    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-    const scrollProgress = Math.min(2.0, (window.scrollY / maxScroll) * 2.0);
+    const targetScroll = Math.min(2.0, window.scrollY / Math.max(window.innerHeight, 1));
+    ptr.scroll += (targetScroll - ptr.scroll) * 0.12;
     gl.uniform2f(u.res, canvas.width, canvas.height);
     gl.uniform1f(u.time, timeMs * 0.001);
     gl.uniform2f(u.pointer, ptr.x, ptr.y);
     gl.uniform1f(u.pointerVel, ptr.vel);
-    gl.uniform1f(u.scroll, scrollProgress);
+    gl.uniform1f(u.scroll, ptr.scroll);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
 
