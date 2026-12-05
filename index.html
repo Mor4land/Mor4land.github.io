@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0D10" />
+    <title>Mor4land — Creative Developer &amp; Motion UI</title>
+    <meta
+      name="description"
+      content="Portfolio of Mor4land — Creative Developer crafting kinetic web interfaces, WebGL shaders, and high-craft interactive systems."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#works" data-i18n="skip">Skip to works</a>
+
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand" aria-label="Mor4land home">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Mor4land</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#works" data-i18n="nav.works">Works</a>
+          <a href="#lab" data-i18n="nav.lab">Lab</a>
+          <a href="#about" data-i18n="nav.about">About</a>
+          <a href="#contact" data-i18n="nav.contact">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="lang-toggle"
+            id="lang-toggle"
+            aria-label="Switch language"
+          >
+            <span class="lang-option is-active" data-lang="en">EN</span>
+            <span class="lang-sep" aria-hidden="true">/</span>
+            <span class="lang-option" data-lang="ru">RU</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="Introduction">
+        <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <div class="container hero-content">
+          <p class="hero-kicker" data-i18n="hero.kicker">Creative Developer · Motion &amp; UI</p>
+          <h1 class="hero-title" id="hero-title">Mor4land</h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            Designing and engineering kinetic interfaces, WebGL shaders, and responsive systems where precision meets motion.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#works" class="btn-primary" data-i18n="hero.ctaPrimary">Explore Works</a>
+            <a href="#lab" class="btn-ghost" data-i18n="hero.ctaSecondary">Open Motion Lab</a>
+          </div>
+        </div>
+
+        <div class="hero-scroll-hint" aria-hidden="true">
+          <span class="scroll-line"></span>
+          <span class="scroll-label" data-i18n="hero.scroll">Scroll</span>
+        </div>
+      </section>
+
+      <section class="section works-section" id="works" aria-labelledby="works-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title" id="works-heading" data-i18n="works.title">Selected Works</h2>
+            <p class="section-desc" data-i18n="works.subtitle">
+              Production systems, interactive web experiences, and low-level engines shipped with attention to craft.
+            </p>
+          </div>
+
+          <div class="works-list" id="works-list" role="list"></div>
+        </div>
+      </section>
+
+      <section class="section lab-section" id="lab" aria-labelledby="lab-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title" id="lab-heading" data-i18n="lab.title">Motion &amp; Shader Lab</h2>
+            <p class="section-desc" data-i18n="lab.subtitle">
+              Interactive real-time studies in optical refraction, vector physics, and harmonic interference. Move your pointer across each study.
+            </p>
+          </div>
+
+          <div class="lab-grid" id="lab-grid">
+            <article class="lab-card">
+              <div class="lab-canvas-wrap">
+                <canvas id="lab-canvas-lens" class="lab-canvas" aria-label="Optical lens distortion study"></canvas>
+              </div>
+              <div class="lab-meta">
+                <h3 class="lab-name" data-i18n="lab.exp1Title">Optical Lens Grid</h3>
+                <p class="lab-note" data-i18n="lab.exp1Desc">Pointer-driven radial refraction across a high-density coordinate mesh.</p>
+              </div>
+            </article>
+
+            <article class="lab-card">
+              <div class="lab-canvas-wrap">
+                <canvas id="lab-canvas-field" class="lab-canvas" aria-label="Magnetic vector field study"></canvas>
+              </div>
+              <div class="lab-meta">
+                <h3 class="lab-name" data-i18n="lab.exp2Title">Magnetic Vector Field</h3>
+                <p class="lab-note" data-i18n="lab.exp2Desc">Angular spring interpolation responding to cursor velocity and proximity.</p>
+              </div>
+            </article>
+
+            <article class="lab-card">
+              <div class="lab-canvas-wrap">
+                <canvas id="lab-canvas-wave" class="lab-canvas" aria-label="Harmonic wave interference study"></canvas>
+              </div>
+              <div class="lab-meta">
+                <h3 class="lab-name" data-i18n="lab.exp3Title">Harmonic Interference</h3>
+                <p class="lab-note" data-i18n="lab.exp3Desc">Dual-source phase modulation generating smooth interference contours.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section about-section" id="about" aria-labelledby="about-heading">
+        <div class="container about-grid">
+          <div class="about-copy">
+            <h2 class="section-title" id="about-heading" data-i18n="about.title">Craft &amp; Stack</h2>
+            <p class="about-body" data-i18n="about.p1">
+              I build interfaces that feel physical and immediate—combining clean TypeScript architecture, custom GLSL shaders, and GSAP choreography with a strong systems background in Rust and Kotlin.
+            </p>
+            <p class="about-body" data-i18n="about.p2">
+              Every project starts from the core interaction: how typography breathes, how state transitions resolve, and how 60fps stays effortless on both desktop and mobile.
+            </p>
+          </div>
+
+          <div class="stack-panel">
+            <h3 class="stack-heading" data-i18n="about.stackTitle">Core Capabilities</h3>
+            <ul class="stack-list">
+              <li>
+                <span class="stack-label" data-i18n="about.cat1">Motion &amp; Graphics</span>
+                <span class="stack-items">WebGL / GLSL, GSAP, ScrollTrigger, Canvas 2D</span>
+              </li>
+              <li>
+                <span class="stack-label" data-i18n="about.cat2">Frontend Systems</span>
+                <span class="stack-items">TypeScript, Vite, Modern CSS, Accessibility</span>
+              </li>
+              <li>
+                <span class="stack-label" data-i18n="about.cat3">Engines &amp; Native</span>
+                <span class="stack-items">Rust (Bevy ECS), Kotlin, C#, Backend APIs</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+      <div class="container footer-inner">
+        <div class="footer-lead">
+          <h2 class="footer-title" data-i18n="contact.title">Let’s build something distinct.</h2>
+          <p class="footer-sub" data-i18n="contact.subtitle">
+            Open for creative development, interactive web builds, and motion engineering.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a
+            href="https://github.com/Mor4land"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link"
+          >
+            <span>GitHub</span>
+            <span class="footer-handle">@Mor4land</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <span>Mor4land · 2026</span>
+        <span data-i18n="contact.built">Crafted with Vite, TypeScript, WebGL &amp; GSAP</span>
+      </div>
+    </footer>
+
+    <!-- Accessible Case Study Drawer -->
+    <div
+      class="drawer-backdrop"
+      id="project-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      hidden
+    >
+      <div class="drawer-panel" tabindex="-1">
+        <div class="drawer-header">
+          <span class="drawer-year" id="drawer-year"></span>
+          <button
+            type="button"
+            class="drawer-close"
+            id="drawer-close"
+            aria-label="Close case study"
+            data-i18n="drawer.close"
+          >
+            Close
+          </button>
+        </div>
+
+        <h2 class="drawer-title" id="drawer-title"></h2>
+        <p class="drawer-role" id="drawer-role"></p>
+        <p class="drawer-summary" id="drawer-summary"></p>
+
+        <div class="drawer-tags" id="drawer-tags"></div>
+
+        <div class="drawer-highlights">
+          <h3 class="drawer-subhead" data-i18n="drawer.highlights">Key Highlights</h3>
+          <ul class="drawer-list" id="drawer-list"></ul>
+        </div>
+
+        <div class="drawer-actions" id="drawer-actions"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
