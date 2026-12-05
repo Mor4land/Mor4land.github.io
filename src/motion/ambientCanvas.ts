@@ -68,7 +68,7 @@ export function initAmbientCanvas(canvas: HTMLCanvasElement): void {
 
         ctx.beginPath();
         ctx.arc(bx + Math.cos(angle) * push, by + Math.sin(angle) * push, 1.1 + factor * 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(124, 196, 255, ${0.035 + factor * 0.16})`;
+        ctx.fillStyle = `rgba(94, 234, 212, ${0.035 + factor * 0.16})`;
         ctx.fill();
       }
     }

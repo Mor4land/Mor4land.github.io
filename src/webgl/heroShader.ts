@@ -62,8 +62,8 @@ const FRAGMENT_SHADER = `
     float rim = smoothstep(0.55, 0.92, q * r * 1.85);
 
     vec3 obsidian = vec3(0.043, 0.051, 0.063);
-    vec3 slate    = vec3(0.086, 0.114, 0.157);
-    vec3 iceBlue  = vec3(0.486, 0.769, 1.000);
+    vec3 slate    = vec3(0.070, 0.118, 0.125);
+    vec3 iceBlue  = vec3(0.369, 0.918, 0.831);
     vec3 silver   = vec3(0.910, 0.925, 0.949);
 
     vec3 col = mix(obsidian, slate, smoothstep(0.18, 0.75, q));
