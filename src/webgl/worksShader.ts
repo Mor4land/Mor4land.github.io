@@ -28,37 +28,44 @@ const FRAGMENT_SHADER = `
     );
   }
 
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 3; i++) {
+      v += a * noise(p);
+      p = rot * p * 2.02;
+      a *= 0.5;
+    }
+    return v;
+  }
+
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
     vec2 mouse = (u_pointer - 0.5) * vec2(aspect, 1.0);
 
-    // Smooth radial displacement around pointer (no pinch singularity)
+    // Soft matte light wash following pointer
     float d = length(p - mouse);
-    float lens = exp(-d * 3.6);
-    vec2 dir = (p - mouse) / max(d, 0.12);
-    vec2 warped = p - dir * lens * 0.045;
+    float sheen = exp(-d * 2.2) * 0.055;
 
-    // Fine silver dot matrix on GPU
-    vec2 gridUv = warped * 26.0 + vec2(0.0, u_scroll * 1.4);
-    vec2 cell = fract(gridUv) - 0.5;
-    float dotDist = length(cell);
+    // Slow organic matte mist
+    float t = u_time * 0.08 + u_scroll * 0.25;
+    float mist = fbm(p * 1.6 + vec2(t, -t * 0.5));
 
-    float wave = noise(warped * 3.2 + vec2(u_time * 0.18, -u_time * 0.12));
-    float dotRadius = 0.055 + lens * 0.065 + wave * 0.025;
-    float dotMask = 1.0 - smoothstep(dotRadius - 0.025, dotRadius + 0.025, dotDist);
+    // Fine anodized matte micro-grain
+    float grain = (hash(gl_FragCoord.xy + fract(u_time * 0.15) * 37.0) - 0.5) * 0.032;
 
-    // Subtle soft atmospheric contour
-    float glow = exp(-d * 2.8) * 0.065;
+    float edgeFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
 
-    vec3 bg = vec3(0.043, 0.047, 0.055);
-    vec3 silver = vec3(0.886, 0.910, 0.941);
+    vec3 obsidian = vec3(0.043, 0.047, 0.055);
+    vec3 matteSilver = vec3(0.145, 0.155, 0.175);
 
-    float edgeFade = smoothstep(0.0, 0.15, uv.y) * smoothstep(1.0, 0.85, uv.y);
-    float dotAlpha = (0.045 + lens * 0.24) * edgeFade;
+    vec3 col = mix(obsidian, matteSilver, mist * 0.36 * edgeFade);
+    col += vec3(0.88, 0.90, 0.94) * sheen * edgeFade;
+    col += grain;
 
-    vec3 col = bg + silver * dotMask * dotAlpha + silver * glow * edgeFade;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
