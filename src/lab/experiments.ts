@@ -4,7 +4,15 @@ interface PointerState {
   active: boolean;
 }
 
-function setupCanvas(canvas: HTMLCanvasElement) {
+interface CanvasSetup {
+  ctx: CanvasRenderingContext2D;
+  state: { width: number; height: number; visible: boolean };
+  pointer: PointerState;
+}
+
+function setupCanvas(id: string): CanvasSetup | null {
+  const canvas = document.getElementById(id) as HTMLCanvasElement | null;
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
@@ -15,7 +23,7 @@ function setupCanvas(canvas: HTMLCanvasElement) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    if (w === 0 || h === 0) return;
+    if (!w || !h) return;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -23,16 +31,13 @@ function setupCanvas(canvas: HTMLCanvasElement) {
     state.height = h;
   };
 
-  const ro = new ResizeObserver(resize);
-  ro.observe(canvas);
-
-  const io = new IntersectionObserver(
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(
     (entries) => {
       state.visible = entries[0]?.isIntersecting ?? true;
     },
     { threshold: 0.05 }
-  );
-  io.observe(canvas);
+  ).observe(canvas);
 
   canvas.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
@@ -46,68 +51,41 @@ function setupCanvas(canvas: HTMLCanvasElement) {
   });
 
   resize();
-
   return { ctx, state, pointer };
 }
 
-export function initLabExperiments(): void {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function createLensDrawer(setup: CanvasSetup | null): (t: number) => void {
+  let sx = 0.5;
+  let sy = 0.5;
 
-  // 1. Optical Lens Grid
-  const lensCanvas = document.getElementById('lab-canvas-lens') as HTMLCanvasElement | null;
-  const lensSetup = lensCanvas ? setupCanvas(lensCanvas) : null;
-
-  // 2. Magnetic Vector Field
-  const fieldCanvas = document.getElementById('lab-canvas-field') as HTMLCanvasElement | null;
-  const fieldSetup = fieldCanvas ? setupCanvas(fieldCanvas) : null;
-
-  // 3. Harmonic Interference
-  const waveCanvas = document.getElementById('lab-canvas-wave') as HTMLCanvasElement | null;
-  const waveSetup = waveCanvas ? setupCanvas(waveCanvas) : null;
-
-  let smoothLensX = 0.5;
-  let smoothLensY = 0.5;
-  let smoothFieldX = 0.5;
-  let smoothFieldY = 0.5;
-  let smoothWaveX = 0.5;
-  let smoothWaveY = 0.5;
-
-  const drawLens = (t: number) => {
-    if (!lensSetup || !lensSetup.state.visible) return;
-    const { ctx, state, pointer } = lensSetup;
+  return (t: number) => {
+    if (!setup || !setup.state.visible) return;
+    const { ctx, state, pointer } = setup;
     const { width: w, height: h } = state;
     if (!w || !h) return;
 
     const tx = pointer.active ? pointer.x : 0.5 + Math.cos(t * 0.7) * 0.22;
     const ty = pointer.active ? pointer.y : 0.5 + Math.sin(t * 0.5) * 0.18;
-    smoothLensX += (tx - smoothLensX) * 0.1;
-    smoothLensY += (ty - smoothLensY) * 0.1;
+    sx += (tx - sx) * 0.1;
+    sy += (ty - sy) * 0.1;
 
     ctx.clearRect(0, 0, w, h);
-
-    const cols = 18;
-    const rows = 13;
-    const mx = smoothLensX * w;
-    const my = smoothLensY * h;
+    const mx = sx * w;
+    const my = sy * h;
     const radius = Math.min(w, h) * 0.42;
 
-    for (let i = 1; i < cols; i++) {
-      for (let j = 1; j < rows; j++) {
-        const bx = (i / cols) * w;
-        const by = (j / rows) * h;
+    for (let i = 1; i < 18; i++) {
+      for (let j = 1; j < 13; j++) {
+        const bx = (i / 18) * w;
+        const by = (j / 13) * h;
         const dx = bx - mx;
         const dy = by - my;
-        const dist = Math.hypot(dx, dy);
-        const factor = Math.max(0, 1 - dist / radius);
+        const factor = Math.max(0, 1 - Math.hypot(dx, dy) / radius);
         const push = factor * factor * 24;
         const angle = Math.atan2(dy, dx);
 
-        const px = bx + Math.cos(angle) * push;
-        const py = by + Math.sin(angle) * push;
-
-        const r = 1.4 + factor * 2.2;
         ctx.beginPath();
-        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.arc(bx + Math.cos(angle) * push, by + Math.sin(angle) * push, 1.4 + factor * 2.2, 0, Math.PI * 2);
         ctx.fillStyle = factor > 0.15
           ? `rgba(124, 196, 255, ${0.35 + factor * 0.65})`
           : 'rgba(232, 236, 242, 0.28)';
@@ -115,70 +93,71 @@ export function initLabExperiments(): void {
       }
     }
   };
+}
 
-  const drawField = (t: number) => {
-    if (!fieldSetup || !fieldSetup.state.visible) return;
-    const { ctx, state, pointer } = fieldSetup;
+function createFieldDrawer(setup: CanvasSetup | null): (t: number) => void {
+  let sx = 0.5;
+  let sy = 0.5;
+
+  return (t: number) => {
+    if (!setup || !setup.state.visible) return;
+    const { ctx, state, pointer } = setup;
     const { width: w, height: h } = state;
     if (!w || !h) return;
 
     const tx = pointer.active ? pointer.x : 0.5 + Math.sin(t * 0.6) * 0.26;
     const ty = pointer.active ? pointer.y : 0.5 + Math.cos(t * 0.8) * 0.2;
-    smoothFieldX += (tx - smoothFieldX) * 0.12;
-    smoothFieldY += (ty - smoothFieldY) * 0.12;
+    sx += (tx - sx) * 0.12;
+    sy += (ty - sy) * 0.12;
 
     ctx.clearRect(0, 0, w, h);
-
-    const cols = 14;
-    const rows = 10;
-    const mx = smoothFieldX * w;
-    const my = smoothFieldY * h;
-
+    const mx = sx * w;
+    const my = sy * h;
     ctx.lineWidth = 1.35;
     ctx.lineCap = 'round';
 
-    for (let i = 1; i < cols; i++) {
-      for (let j = 1; j < rows; j++) {
-        const bx = (i / cols) * w;
-        const by = (j / rows) * h;
+    for (let i = 1; i < 14; i++) {
+      for (let j = 1; j < 10; j++) {
+        const bx = (i / 14) * w;
+        const by = (j / 10) * h;
         const dx = mx - bx;
         const dy = my - by;
-        const dist = Math.hypot(dx, dy);
         const angle = Math.atan2(dy, dx);
-        const proximity = Math.max(0, 1 - dist / (w * 0.6));
-        const len = 7 + proximity * 8;
+        const proximity = Math.max(0, 1 - Math.hypot(dx, dy) / (w * 0.6));
+        const halfLen = (7 + proximity * 8) * 0.5;
 
         ctx.strokeStyle = proximity > 0.25
           ? `rgba(124, 196, 255, ${0.32 + proximity * 0.68})`
           : 'rgba(232, 236, 242, 0.24)';
 
         ctx.beginPath();
-        ctx.moveTo(bx - Math.cos(angle) * len * 0.5, by - Math.sin(angle) * len * 0.5);
-        ctx.lineTo(bx + Math.cos(angle) * len * 0.5, by + Math.sin(angle) * len * 0.5);
+        ctx.moveTo(bx - Math.cos(angle) * halfLen, by - Math.sin(angle) * halfLen);
+        ctx.lineTo(bx + Math.cos(angle) * halfLen, by + Math.sin(angle) * halfLen);
         ctx.stroke();
       }
     }
   };
+}
 
-  const drawWave = (t: number) => {
-    if (!waveSetup || !waveSetup.state.visible) return;
-    const { ctx, state, pointer } = waveSetup;
+function createWaveDrawer(setup: CanvasSetup | null): (t: number) => void {
+  let sx = 0.5;
+  let sy = 0.5;
+
+  return (t: number) => {
+    if (!setup || !setup.state.visible) return;
+    const { ctx, state, pointer } = setup;
     const { width: w, height: h } = state;
     if (!w || !h) return;
 
-    const tx = pointer.active ? pointer.x : 0.5;
-    const ty = pointer.active ? pointer.y : 0.5;
-    smoothWaveX += (tx - smoothWaveX) * 0.08;
-    smoothWaveY += (ty - smoothWaveY) * 0.08;
+    sx += ((pointer.active ? pointer.x : 0.5) - sx) * 0.08;
+    sy += ((pointer.active ? pointer.y : 0.5) - sy) * 0.08;
 
     ctx.clearRect(0, 0, w, h);
+    const amp = 10 + Math.abs(sy - 0.5) * 24;
+    const phaseShift = sx * 4.0;
 
-    const lines = 16;
-    const amp = 10 + Math.abs(smoothWaveY - 0.5) * 24;
-    const phaseShift = smoothWaveX * 4.0;
-
-    for (let l = 0; l < lines; l++) {
-      const progress = l / (lines - 1);
+    for (let l = 0; l < 16; l++) {
+      const progress = l / 15;
       const baseY = h * 0.16 + progress * h * 0.68;
       ctx.beginPath();
 
@@ -198,24 +177,28 @@ export function initLabExperiments(): void {
       ctx.stroke();
     }
   };
+}
 
-  const loop = (now: number) => {
-    const t = now * 0.001;
-    if (!document.hidden) {
-      drawLens(t);
-      drawField(t);
-      drawWave(t);
-    }
-    if (!reducedMotion) {
-      requestAnimationFrame(loop);
-    }
+export function initLabExperiments(): void {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const drawers = [
+    createLensDrawer(setupCanvas('lab-canvas-lens')),
+    createFieldDrawer(setupCanvas('lab-canvas-field')),
+    createWaveDrawer(setupCanvas('lab-canvas-wave')),
+  ];
+
+  const renderAll = (t: number) => {
+    drawers.forEach((draw) => draw(t));
   };
 
   if (reducedMotion) {
-    drawLens(1.2);
-    drawField(1.2);
-    drawWave(1.2);
-  } else {
-    requestAnimationFrame(loop);
+    renderAll(1.2);
+    return;
   }
+
+  const loop = (now: number) => {
+    if (!document.hidden) renderAll(now * 0.001);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 }

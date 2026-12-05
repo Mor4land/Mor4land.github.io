@@ -14,7 +14,6 @@ const FRAGMENT_SHADER = `
   uniform float u_pointerVel;
   uniform float u_scroll;
 
-  // Simplex-style 2D hash & value noise
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
   }
@@ -59,21 +58,19 @@ const FRAGMENT_SHADER = `
     float q = fbm(warped * 2.1 + vec2(t, -t * 0.6));
     float r = fbm(warped * 2.8 + vec2(q * 1.8 - t * 0.4, q * 1.4 + t * 0.3));
 
-    // Optical refraction gradient
     float caustic = smoothstep(0.46, 0.82, r);
     float rim = smoothstep(0.55, 0.92, q * r * 1.85);
 
-    vec3 obsidian = vec3(0.043, 0.051, 0.063);   // #0B0D10
-    vec3 slate    = vec3(0.086, 0.114, 0.157);   // deep cold steel
-    vec3 iceBlue  = vec3(0.486, 0.769, 1.000);   // #7CC4FF
-    vec3 silver   = vec3(0.910, 0.925, 0.949);   // #E8ECF2
+    vec3 obsidian = vec3(0.043, 0.051, 0.063);
+    vec3 slate    = vec3(0.086, 0.114, 0.157);
+    vec3 iceBlue  = vec3(0.486, 0.769, 1.000);
+    vec3 silver   = vec3(0.910, 0.925, 0.949);
 
     vec3 col = mix(obsidian, slate, smoothstep(0.18, 0.75, q));
     col += iceBlue * caustic * 0.24;
     col += silver * rim * 0.14;
     col += iceBlue * lens * 0.32;
 
-    // Subtle film grain to prevent banding on dark gradients
     float grain = (hash(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * 0.018;
     col += grain;
 
@@ -93,34 +90,26 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
-export function initHeroShader(canvas: HTMLCanvasElement): () => void {
-  const gl = canvas.getContext('webgl', {
-    alpha: false,
-    antialias: false,
-    powerPreference: 'high-performance',
-  });
-
-  if (!gl) {
-    return () => {};
-  }
-
+function createShaderProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-  if (!vs || !fs) return () => {};
+  if (!vs || !fs) return null;
 
   const program = gl.createProgram();
-  if (!program) return () => {};
+  if (!program) return null;
 
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
   gl.linkProgram(program);
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    return () => {};
+    gl.deleteProgram(program);
+    return null;
   }
+  return program;
+}
 
-  gl.useProgram(program);
-
+function bindFullscreenQuad(gl: WebGLRenderingContext, program: WebGLProgram): void {
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(
@@ -132,71 +121,85 @@ export function initHeroShader(canvas: HTMLCanvasElement): () => void {
   const posLoc = gl.getAttribLocation(program, 'a_position');
   gl.enableVertexAttribArray(posLoc);
   gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+}
 
-  const uRes = gl.getUniformLocation(program, 'u_resolution');
-  const uTime = gl.getUniformLocation(program, 'u_time');
-  const uPointer = gl.getUniformLocation(program, 'u_pointer');
-  const uPointerVel = gl.getUniformLocation(program, 'u_pointerVel');
-  const uScroll = gl.getUniformLocation(program, 'u_scroll');
+interface ShaderUniforms {
+  res: WebGLUniformLocation | null;
+  time: WebGLUniformLocation | null;
+  pointer: WebGLUniformLocation | null;
+  pointerVel: WebGLUniformLocation | null;
+  scroll: WebGLUniformLocation | null;
+}
 
+function getUniforms(gl: WebGLRenderingContext, program: WebGLProgram): ShaderUniforms {
+  return {
+    res: gl.getUniformLocation(program, 'u_resolution'),
+    time: gl.getUniformLocation(program, 'u_time'),
+    pointer: gl.getUniformLocation(program, 'u_pointer'),
+    pointerVel: gl.getUniformLocation(program, 'u_pointerVel'),
+    scroll: gl.getUniformLocation(program, 'u_scroll'),
+  };
+}
+
+function syncCanvasSize(gl: WebGLRenderingContext, canvas: HTMLCanvasElement): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+  const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+    gl.viewport(0, 0, width, height);
+  }
+}
+
+export function initHeroShader(canvas: HTMLCanvasElement): (() => void) | null {
+  const gl = canvas.getContext('webgl', {
+    alpha: false,
+    antialias: false,
+    powerPreference: 'high-performance',
+  });
+  if (!gl) return null;
+
+  const program = createShaderProgram(gl);
+  if (!program) return null;
+
+  gl.useProgram(program);
+  bindFullscreenQuad(gl, program);
+
+  const u = getUniforms(gl, program);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let targetX = 0.55;
-  let targetY = 0.52;
-  let currentX = 0.55;
-  let currentY = 0.52;
-  let velocity = 0;
+  const ptr = { targetX: 0.55, targetY: 0.52, x: 0.55, y: 0.52, vel: 0 };
   let isVisible = true;
   let rafId = 0;
 
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
-    const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
-    }
-  };
-
   const onPointerMove = (e: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    if (!rect.width || !rect.height) return;
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = 1.0 - (e.clientY - rect.top) / rect.height;
-    const dx = nx - targetX;
-    const dy = ny - targetY;
-    velocity = Math.min(1.0, velocity + Math.hypot(dx, dy) * 3.5);
-    targetX = nx;
-    targetY = ny;
+    ptr.vel = Math.min(1.0, ptr.vel + Math.hypot(nx - ptr.targetX, ny - ptr.targetY) * 3.5);
+    ptr.targetX = nx;
+    ptr.targetY = ny;
   };
 
   const renderFrame = (timeMs: number) => {
-    resize();
-
-    currentX += (targetX - currentX) * 0.08;
-    currentY += (targetY - currentY) * 0.08;
-    velocity *= 0.92;
+    syncCanvasSize(gl, canvas);
+    ptr.x += (ptr.targetX - ptr.x) * 0.08;
+    ptr.y += (ptr.targetY - ptr.y) * 0.08;
+    ptr.vel *= 0.92;
 
     const scrollProgress = Math.min(1.5, window.scrollY / Math.max(window.innerHeight, 1));
-
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, timeMs * 0.001);
-    gl.uniform2f(uPointer, currentX, currentY);
-    gl.uniform1f(uPointerVel, velocity);
-    gl.uniform1f(uScroll, scrollProgress);
-
+    gl.uniform2f(u.res, canvas.width, canvas.height);
+    gl.uniform1f(u.time, timeMs * 0.001);
+    gl.uniform2f(u.pointer, ptr.x, ptr.y);
+    gl.uniform1f(u.pointerVel, ptr.vel);
+    gl.uniform1f(u.scroll, scrollProgress);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
 
   const tick = (now: number) => {
-    if (isVisible && !document.hidden) {
-      renderFrame(now);
-    }
-    if (!reducedMotion) {
-      rafId = requestAnimationFrame(tick);
-    }
+    if (isVisible && !document.hidden) renderFrame(now);
+    if (!reducedMotion) rafId = requestAnimationFrame(tick);
   };
 
   const observer = new IntersectionObserver(
@@ -207,20 +210,18 @@ export function initHeroShader(canvas: HTMLCanvasElement): () => void {
   );
   observer.observe(canvas);
 
+  const onResize = () => syncCanvasSize(gl, canvas);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
 
-  resize();
-  if (reducedMotion) {
-    renderFrame(1400);
-  } else {
-    rafId = requestAnimationFrame(tick);
-  }
+  syncCanvasSize(gl, canvas);
+  if (reducedMotion) renderFrame(1400);
+  else rafId = requestAnimationFrame(tick);
 
   return () => {
     cancelAnimationFrame(rafId);
     observer.disconnect();
     window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('resize', resize);
+    window.removeEventListener('resize', onResize);
   };
 }
