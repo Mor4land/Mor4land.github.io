@@ -160,7 +160,7 @@ function renderWorks(): void {
 
       list.querySelectorAll<HTMLButtonElement>('.work-row').forEach((rowBtn) => {
         const rowItem = rowBtn.closest('.work-item');
-        const active = rowItem?.classList.contains('is-expanded') ?? false;
+        const active = nextExpand && rowItem === item;
         rowBtn.setAttribute('aria-expanded', String(active));
         const badge = rowBtn.querySelector('.work-action');
         if (badge) {

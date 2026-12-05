@@ -479,14 +479,15 @@ button {
   background-color: var(--accent-ice-dim);
 }
 
-/* Expanded Editorial Dossier (FLIP target) */
+/* Expanded Editorial Dossier (smooth height + clip morph) */
 .work-dossier {
-  display: none;
-  padding: 0 1.25rem 2rem;
+  height: 0;
+  overflow: hidden;
+  padding: 0 1.25rem;
 }
 
 .work-item.is-expanded .work-dossier {
-  display: block;
+  padding-bottom: 2rem;
 }
 
 .dossier-grid {

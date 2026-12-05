@@ -93,44 +93,65 @@ export function initChoreography(): void {
 
 export function flipWorkToggle(list: HTMLElement, targetItem: HTMLElement, expand: boolean): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const items = list.querySelectorAll('.work-item');
+  const items = Array.from(list.querySelectorAll<HTMLElement>('.work-item'));
 
   if (reduced) {
-    items.forEach((el) => el.classList.remove('is-expanded'));
-    if (expand) targetItem.classList.add('is-expanded');
+    items.forEach((el) => {
+      el.classList.remove('is-expanded');
+      const d = el.querySelector<HTMLElement>('.work-dossier');
+      if (d) gsap.set(d, { height: 0, clearProps: 'clipPath' });
+    });
+    if (expand) {
+      targetItem.classList.add('is-expanded');
+      const d = targetItem.querySelector<HTMLElement>('.work-dossier');
+      if (d) gsap.set(d, { height: 'auto' });
+    }
     list.classList.toggle('has-expanded', expand);
     return;
   }
 
   const state = Flip.getState(items);
 
-  items.forEach((el) => el.classList.remove('is-expanded'));
-  if (expand) targetItem.classList.add('is-expanded');
+  items.forEach((el) => {
+    const dossier = el.querySelector<HTMLElement>('.work-dossier');
+    if (!dossier) return;
+    gsap.killTweensOf(dossier);
+
+    const isTarget = el === targetItem && expand;
+    if (isTarget) {
+      el.classList.add('is-expanded');
+      gsap.fromTo(
+        dossier,
+        { height: dossier.offsetHeight, clipPath: 'inset(0 0 100% 0)' },
+        {
+          height: 'auto',
+          clipPath: 'inset(0 0 0% 0)',
+          duration: 0.62,
+          ease: 'expo.out',
+          clearProps: 'clipPath',
+          onUpdate: () => ScrollTrigger.refresh(),
+        }
+      );
+    } else if (el.classList.contains('is-expanded')) {
+      gsap.to(dossier, {
+        height: 0,
+        clipPath: 'inset(0 0 100% 0)',
+        duration: 0.42,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          el.classList.remove('is-expanded');
+          gsap.set(dossier, { clearProps: 'clipPath' });
+        },
+      });
+    }
+  });
+
   list.classList.toggle('has-expanded', expand);
 
   Flip.from(state, {
-    duration: 0.56,
+    duration: 0.62,
     ease: 'expo.out',
     nested: true,
     onComplete: () => ScrollTrigger.refresh(),
   });
-
-  if (expand) {
-    const dossierParts = targetItem.querySelectorAll(
-      '.dossier-narrative, .dossier-stack-line, .dossier-links, .dossier-layer-row'
-    );
-    gsap.fromTo(
-      dossierParts,
-      { y: 12, autoAlpha: 0 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.48,
-        stagger: 0.04,
-        delay: 0.08,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,visibility',
-      }
-    );
-  }
 }
