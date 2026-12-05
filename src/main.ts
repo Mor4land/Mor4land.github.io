@@ -51,12 +51,23 @@ function buildDossier(project: ProjectItem): HTMLElement {
   const links = document.createElement('div');
   links.className = 'dossier-links';
 
+  if (project.botUrl) {
+    const botLink = document.createElement('a');
+    botLink.href = project.botUrl;
+    botLink.target = '_blank';
+    botLink.rel = 'noopener noreferrer';
+    botLink.className = 'btn-primary';
+    botLink.textContent = project.botLabel
+      ? `${copy[currentLang]['drawer.bot']} (${project.botLabel})`
+      : copy[currentLang]['drawer.bot'];
+    links.appendChild(botLink);
+  }
   if (project.liveUrl) {
     const liveLink = document.createElement('a');
     liveLink.href = project.liveUrl;
     liveLink.target = '_blank';
     liveLink.rel = 'noopener noreferrer';
-    liveLink.className = 'btn-primary';
+    liveLink.className = project.botUrl ? 'btn-ghost' : 'btn-primary';
     liveLink.textContent = copy[currentLang]['drawer.live'];
     links.appendChild(liveLink);
   }
@@ -65,7 +76,7 @@ function buildDossier(project: ProjectItem): HTMLElement {
     repoLink.href = project.repoUrl;
     repoLink.target = '_blank';
     repoLink.rel = 'noopener noreferrer';
-    repoLink.className = project.liveUrl ? 'btn-ghost' : 'btn-primary';
+    repoLink.className = project.liveUrl || project.botUrl ? 'btn-ghost' : 'btn-primary';
     repoLink.textContent = copy[currentLang]['drawer.repo'];
     links.appendChild(repoLink);
   }
