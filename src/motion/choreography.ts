@@ -12,8 +12,7 @@ export function initChoreography(): void {
     const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
     heroTl
-      .from('.hero-kicker', { y: 14, autoAlpha: 0, duration: 0.65 })
-      .from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.032 }, '-=0.45')
+      .from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.032 })
       .from('.hero-lead', { y: 18, autoAlpha: 0, duration: 0.8 }, '-=0.55')
       .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.7 }, '-=0.5')
       .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.7 }, '-=0.35');

@@ -6,7 +6,6 @@ export const copy: Record<Lang, Record<string, string>> = {
     'nav.works': 'Works',
     'nav.about': 'Skills',
     'nav.contact': 'Contact',
-    'hero.kicker': 'Software & Systems Developer',
     'hero.lead':
       'Building applications, Telegram bots, backend services, and systems software—from user interfaces to low-level engines.',
     'hero.ctaPrimary': 'Explore Works',
@@ -41,7 +40,6 @@ export const copy: Record<Lang, Record<string, string>> = {
     'nav.works': 'Проекты',
     'nav.about': 'Навыки',
     'nav.contact': 'Контакты',
-    'hero.kicker': 'Разработчик · Backend, Apps & Systems',
     'hero.lead':
       'Делаю приложения, Telegram-ботов, бэкенд-сервисы и системный софт — от интерфейсов до низкоуровневых движков.',
     'hero.ctaPrimary': 'Смотреть проекты',
