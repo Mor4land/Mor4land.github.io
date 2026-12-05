@@ -1,7 +1,12 @@
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
 import { initAmbientCanvas, type AmbientController } from './motion/ambientCanvas';
-import { animateDrawerOpen, initChoreography } from './motion/choreography';
+import {
+  animateDrawerClose,
+  animateDrawerOpen,
+  initChoreography,
+  initGlobalSpotlight,
+} from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
 
 let currentLang: Lang = (localStorage.getItem('mor4land-lang') as Lang) || 'en';
@@ -167,19 +172,22 @@ function openDrawer(project: ProjectItem, trigger: HTMLElement): void {
 
   backdrop.hidden = false;
   document.body.classList.add('drawer-open');
-  animateDrawerOpen(panel);
+  animateDrawerOpen(backdrop, panel);
   panel.focus();
 }
 
 function closeDrawer(): void {
   const backdrop = document.getElementById('project-drawer');
-  if (!backdrop || backdrop.hidden) return;
+  const panel = backdrop?.querySelector<HTMLElement>('.drawer-panel');
+  if (!backdrop || !panel || backdrop.hidden) return;
 
-  backdrop.hidden = true;
-  document.body.classList.remove('drawer-open');
-  activeProjectId = null;
-  lastFocusedElement?.focus();
-  lastFocusedElement = null;
+  animateDrawerClose(backdrop, panel, () => {
+    backdrop.hidden = true;
+    document.body.classList.remove('drawer-open');
+    activeProjectId = null;
+    lastFocusedElement?.focus();
+    lastFocusedElement = null;
+  });
 }
 
 function initHeaderScroll(): void {
@@ -200,6 +208,7 @@ function bootstrap(): void {
   const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
   if (worksCanvas) ambient = initAmbientCanvas(worksCanvas);
 
+  initGlobalSpotlight();
   initChoreography();
 
   document.getElementById('lang-toggle')?.addEventListener('click', () => {

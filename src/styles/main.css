@@ -26,6 +26,19 @@ body.drawer-open {
   overflow: hidden;
 }
 
+.site-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--cursor-x, 50vw) var(--cursor-y, 35vh),
+    rgba(124, 196, 255, 0.065),
+    transparent 70%
+  );
+  transition: opacity 0.4s ease;
+}
+
 img,
 canvas,
 svg {
@@ -250,6 +263,14 @@ button {
 .btn-primary:hover {
   background-color: var(--accent-ice);
   transform: translateY(-2px);
+}
+
+.btn-primary:active,
+.btn-ghost:active,
+.lang-toggle:active,
+.drawer-close:active,
+.footer-link:active {
+  transform: scale(0.96);
 }
 
 .btn-ghost {
