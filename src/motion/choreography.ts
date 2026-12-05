@@ -34,7 +34,7 @@ export function initChoreography(): void {
       .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.8 }, '-=0.4');
 
     registerBatchReveal('.work-row', 'top 88%', 22, 0.08);
-    registerBatchReveal('.lab-card', 'top 86%', 26, 0.1);
+    registerBatchReveal('.arch-stage', 'top 86%', 24, 0.1);
   });
 }
 

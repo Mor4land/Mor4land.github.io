@@ -30,7 +30,7 @@
 
         <nav class="site-nav" aria-label="Primary">
           <a href="#works" data-i18n="nav.works">Works</a>
-          <a href="#lab" data-i18n="nav.lab">Lab</a>
+          <a href="#architecture" data-i18n="nav.arch">Architecture</a>
           <a href="#about" data-i18n="nav.about">About</a>
           <a href="#contact" data-i18n="nav.contact">Contact</a>
         </nav>
@@ -63,7 +63,7 @@
           </p>
           <div class="hero-cta-row">
             <a href="#works" class="btn-primary" data-i18n="hero.ctaPrimary">Explore Works</a>
-            <a href="#lab" class="btn-ghost" data-i18n="hero.ctaSecondary">Open Motion Lab</a>
+            <a href="#architecture" class="btn-ghost" data-i18n="hero.ctaSecondary">Inspect Architecture</a>
           </div>
         </div>
 
@@ -78,7 +78,7 @@
           <div class="section-head">
             <h2 class="section-title" id="works-heading" data-i18n="works.title">Selected Works</h2>
             <p class="section-desc" data-i18n="works.subtitle">
-              Production systems, interactive web experiences, and low-level engines shipped with attention to craft.
+              Production web apps, interactive showcases, and low-level engines shipped with attention to craft.
             </p>
           </div>
 
@@ -86,45 +86,35 @@
         </div>
       </section>
 
-      <section class="section lab-section" id="lab" aria-labelledby="lab-heading">
+      <section class="section arch-section" id="architecture" aria-labelledby="arch-heading">
         <div class="container">
           <div class="section-head">
-            <h2 class="section-title" id="lab-heading" data-i18n="lab.title">Motion &amp; Shader Lab</h2>
-            <p class="section-desc" data-i18n="lab.subtitle">
-              Interactive real-time studies in optical refraction, vector physics, and harmonic interference. Move your pointer across each study.
+            <h2 class="section-title" id="arch-heading" data-i18n="arch.title">Project Architecture</h2>
+            <p class="section-desc" data-i18n="arch.subtitle">
+              Interactive system diagrams for each project, rendered with live optical lens, vector field, and harmonic motion engines. Hover nodes or switch render modes.
             </p>
           </div>
 
-          <div class="lab-grid" id="lab-grid">
-            <article class="lab-card">
-              <div class="lab-canvas-wrap">
-                <canvas id="lab-canvas-lens" class="lab-canvas" aria-label="Optical lens distortion study"></canvas>
-              </div>
-              <div class="lab-meta">
-                <h3 class="lab-name" data-i18n="lab.exp1Title">Optical Lens Grid</h3>
-                <p class="lab-note" data-i18n="lab.exp1Desc">Pointer-driven radial refraction across a high-density coordinate mesh.</p>
-              </div>
-            </article>
+          <div class="arch-toolbar">
+            <div class="arch-tabs" id="arch-project-tabs" role="tablist" aria-label="Project selector"></div>
 
-            <article class="lab-card">
-              <div class="lab-canvas-wrap">
-                <canvas id="lab-canvas-field" class="lab-canvas" aria-label="Magnetic vector field study"></canvas>
-              </div>
-              <div class="lab-meta">
-                <h3 class="lab-name" data-i18n="lab.exp2Title">Magnetic Vector Field</h3>
-                <p class="lab-note" data-i18n="lab.exp2Desc">Angular spring interpolation responding to cursor velocity and proximity.</p>
-              </div>
-            </article>
+            <div class="arch-effects" role="group" aria-label="Render effect">
+              <span class="arch-effect-label" data-i18n="arch.effectLabel">Motion Mode</span>
+              <button type="button" class="effect-btn" data-effect="lens" data-i18n="arch.effectLens">Optical Lens</button>
+              <button type="button" class="effect-btn" data-effect="field" data-i18n="arch.effectField">Vector Field</button>
+              <button type="button" class="effect-btn" data-effect="wave" data-i18n="arch.effectWave">Harmonic</button>
+            </div>
+          </div>
 
-            <article class="lab-card">
-              <div class="lab-canvas-wrap">
-                <canvas id="lab-canvas-wave" class="lab-canvas" aria-label="Harmonic wave interference study"></canvas>
-              </div>
-              <div class="lab-meta">
-                <h3 class="lab-name" data-i18n="lab.exp3Title">Harmonic Interference</h3>
-                <p class="lab-note" data-i18n="lab.exp3Desc">Dual-source phase modulation generating smooth interference contours.</p>
-              </div>
-            </article>
+          <div class="arch-stage">
+            <div class="arch-canvas-wrap">
+              <canvas id="arch-canvas" class="arch-canvas" aria-label="Interactive project architecture diagram"></canvas>
+            </div>
+
+            <aside class="arch-sidebar">
+              <h3 class="arch-sidebar-title" data-i18n="arch.layersTitle">System Layers</h3>
+              <ul class="arch-layer-list" id="arch-layer-list"></ul>
+            </aside>
           </div>
         </div>
       </section>
@@ -218,6 +208,11 @@
         <p class="drawer-summary" id="drawer-summary"></p>
 
         <div class="drawer-tags" id="drawer-tags"></div>
+
+        <div class="drawer-highlights">
+          <h3 class="drawer-subhead" data-i18n="drawer.arch">Architecture Flow</h3>
+          <div class="drawer-arch-flow" id="drawer-arch-flow"></div>
+        </div>
 
         <div class="drawer-highlights">
           <h3 class="drawer-subhead" data-i18n="drawer.highlights">Key Highlights</h3>
