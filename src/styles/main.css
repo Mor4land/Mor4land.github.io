@@ -399,7 +399,7 @@ main,
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.55fr) auto;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.55fr) 112px;
   gap: 1rem 2rem;
   align-items: center;
   width: 100%;
@@ -463,6 +463,8 @@ main,
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-pill);
   white-space: nowrap;
+  text-align: center;
+  width: 100%;
   transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
 }
 
