@@ -77,7 +77,10 @@ export function initChoreography(): void {
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     const split = SplitText.create('#hero-title', { type: 'chars', mask: 'chars' });
-    const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    const heroTl = gsap.timeline({
+      defaults: { ease: 'expo.out' },
+      onComplete: () => split.revert(),
+    });
 
     heroTl
       .from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.032 })
@@ -85,28 +88,14 @@ export function initChoreography(): void {
       .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.7 }, '-=0.5')
       .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.7 }, '-=0.35');
 
-    // Scroll-scrubbed character dispersion on Mor4land title
-    gsap.to(split.chars, {
-      y: (i) => -28 - (i % 3) * 14,
-      x: (i) => (i - split.chars.length / 2) * 10,
-      autoAlpha: 0.12,
+    gsap.to('.hero-content', {
+      y: -36,
+      opacity: 0.45,
       ease: 'none',
       scrollTrigger: {
         trigger: '.hero',
         start: 'top top',
         end: 'bottom top',
-        scrub: true,
-      },
-    });
-
-    gsap.to('.hero-lead, .hero-cta-row', {
-      y: -36,
-      autoAlpha: 0.15,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: '85% top',
         scrub: true,
       },
     });

@@ -51,7 +51,7 @@ const FRAGMENT_SHADER = `
     float dist = length(p - mouse);
     float lens = exp(-dist * 3.2) * (0.28 + u_pointerVel * 0.45);
 
-    vec2 dir = normalize(p - mouse + 0.0001);
+    vec2 dir = (p - mouse) / max(dist, 0.14);
     vec2 warped = p - dir * lens * 0.35;
 
     float t = u_time * 0.16 + u_scroll * 0.8;

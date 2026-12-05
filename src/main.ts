@@ -1,6 +1,5 @@
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
-import { initAmbientCanvas } from './motion/ambientCanvas';
 import {
   animateDossierContent,
   animateLanguageSwap,
@@ -8,6 +7,7 @@ import {
   initSmoothScroll,
 } from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
+import { initWorksShader } from './webgl/worksShader';
 
 let currentLang: Lang = (localStorage.getItem('mor4land-lang') as Lang) || 'en';
 if (currentLang !== 'en' && currentLang !== 'ru') {
@@ -205,7 +205,7 @@ function bootstrap(): void {
   if (heroCanvas) initHeroShader(heroCanvas);
 
   const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
-  if (worksCanvas) initAmbientCanvas(worksCanvas);
+  if (worksCanvas) initWorksShader(worksCanvas);
 
   initSmoothScroll();
   initChoreography();
