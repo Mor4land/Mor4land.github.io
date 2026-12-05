@@ -17,6 +17,7 @@
   --border-strong: rgba(232, 236, 242, 0.22);
 
   /* Typography */
+  --font-brand: 'Michroma', 'Unbounded', system-ui, sans-serif;
   --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
   --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
 

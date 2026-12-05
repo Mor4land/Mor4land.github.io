@@ -112,10 +112,10 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
 }
 
 .site-nav {
@@ -228,11 +228,11 @@ button {
 .hero-title {
   margin: 0;
   padding-bottom: 0.08em;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.85rem, 8.5vw, 5.4rem);
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: clamp(2.65rem, 8vw, 5.2rem);
   line-height: 1.12;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
@@ -829,11 +829,11 @@ button {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
   padding-top: 0.12em;
   text-align: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.8rem, 13.2vw, 12rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 11.2vw, 10.5rem);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   color: rgba(241, 245, 249, 0.08);
   user-select: none;
   overflow: hidden;
