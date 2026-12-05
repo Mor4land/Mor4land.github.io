@@ -50,10 +50,6 @@ function buildDossier(project: ProjectItem): HTMLElement {
   narrative.className = 'dossier-narrative';
   narrative.textContent = project.details[currentLang];
 
-  const stackLine = document.createElement('p');
-  stackLine.className = 'dossier-stack-line';
-  stackLine.textContent = project.stack.join(' · ');
-
   const links = document.createElement('div');
   links.className = 'dossier-links';
 
@@ -87,7 +83,7 @@ function buildDossier(project: ProjectItem): HTMLElement {
     links.appendChild(repoLink);
   }
 
-  left.append(narrative, stackLine);
+  left.append(narrative);
   if (links.childElementCount > 0) left.appendChild(links);
 
   const layers = document.createElement('div');
