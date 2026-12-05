@@ -5,6 +5,61 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
+function initVelocitySkew(lenis: Lenis): void {
+  const skewTargets = () => document.querySelectorAll('.section-title, .work-title');
+  const clamp = gsap.utils.clamp(-2.2, 2.2);
+  let resetTimer = 0;
+
+  lenis.on('scroll', ({ velocity, progress }: { velocity: number; progress: number }) => {
+    ScrollTrigger.update();
+
+    const progressBar = document.getElementById('scroll-progress');
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
+
+    const skew = clamp(velocity * 0.12);
+    gsap.to(skewTargets(), {
+      skewY: skew,
+      duration: 0.25,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      gsap.to(skewTargets(), {
+        skewY: 0,
+        duration: 0.45,
+        ease: 'expo.out',
+        overwrite: 'auto',
+      });
+    }, 80);
+  });
+}
+
+function initMagneticButtons(): void {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+
+  document.querySelectorAll<HTMLElement>('.btn-primary, .btn-ghost, .footer-link').forEach((btn) => {
+    const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power3.out' });
+    const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power3.out' });
+
+    btn.addEventListener('pointermove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+      xTo(dx);
+      yTo(dy);
+    });
+
+    btn.addEventListener('pointerleave', () => {
+      xTo(0);
+      yTo(0);
+    });
+  });
+}
+
 export function initSmoothScroll(): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -14,7 +69,7 @@ export function initSmoothScroll(): void {
     smoothWheel: true,
   });
 
-  lenis.on('scroll', ScrollTrigger.update);
+  initVelocitySkew(lenis);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 
@@ -43,9 +98,11 @@ export function initChoreography(): void {
       .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.7 }, '-=0.5')
       .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.7 }, '-=0.35');
 
-    gsap.to('.hero-content', {
-      y: -48,
-      autoAlpha: 0.25,
+    // Scroll-scrubbed character dispersion on Mor4land title
+    gsap.to(split.chars, {
+      y: (i) => -28 - (i % 3) * 14,
+      x: (i) => (i - split.chars.length / 2) * 10,
+      autoAlpha: 0.12,
       ease: 'none',
       scrollTrigger: {
         trigger: '.hero',
@@ -55,20 +112,19 @@ export function initChoreography(): void {
       },
     });
 
-    ScrollTrigger.batch('.work-item', {
-      start: 'top 88%',
-      once: true,
-      onEnter: (batch) => {
-        gsap.from(batch, {
-          y: 22,
-          autoAlpha: 0,
-          duration: 0.75,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity,visibility',
-        });
+    gsap.to('.hero-lead, .hero-cta-row', {
+      y: -36,
+      autoAlpha: 0.15,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: '85% top',
+        scrub: true,
       },
     });
+
+    initMagneticButtons();
   });
 }
 
