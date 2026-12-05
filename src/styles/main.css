@@ -600,8 +600,20 @@ button {
   border-top: none;
 }
 
+.stack-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent-ice);
+}
+
+.stack-icon {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
 .stack-label {
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--accent-ice);
 }
