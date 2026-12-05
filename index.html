@@ -19,7 +19,8 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
-    <div class="site-spotlight" id="site-spotlight" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
     <a class="skip-link" href="#works" data-i18n="skip">Skip to works</a>
 
     <header class="site-header" id="site-header">
@@ -147,49 +148,6 @@
         <span data-i18n="contact.built">Crafted with Vite, TypeScript, WebGL &amp; GSAP</span>
       </div>
     </footer>
-
-    <!-- Accessible Case Study Drawer -->
-    <div
-      class="drawer-backdrop"
-      id="project-drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="drawer-title"
-      hidden
-    >
-      <div class="drawer-panel" tabindex="-1">
-        <div class="drawer-header">
-          <span class="drawer-year" id="drawer-year"></span>
-          <button
-            type="button"
-            class="drawer-close"
-            id="drawer-close"
-            aria-label="Close case study"
-            data-i18n="drawer.close"
-          >
-            Close
-          </button>
-        </div>
-
-        <h2 class="drawer-title" id="drawer-title"></h2>
-        <p class="drawer-role" id="drawer-role"></p>
-        <p class="drawer-summary" id="drawer-summary"></p>
-
-        <div class="drawer-tags" id="drawer-tags"></div>
-
-        <div class="drawer-highlights">
-          <h3 class="drawer-subhead" data-i18n="drawer.arch">Architecture</h3>
-          <div class="drawer-arch-flow" id="drawer-arch-flow"></div>
-        </div>
-
-        <div class="drawer-highlights">
-          <h3 class="drawer-subhead" data-i18n="drawer.highlights">Key Highlights</h3>
-          <ul class="drawer-list" id="drawer-list"></ul>
-        </div>
-
-        <div class="drawer-actions" id="drawer-actions"></div>
-      </div>
-    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

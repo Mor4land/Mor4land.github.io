@@ -1,52 +1,80 @@
 import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
 
-export function initGlobalSpotlight(): void {
-  const el = document.getElementById('site-spotlight');
-  if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function initCursorFollower(): void {
+  const ring = document.getElementById('cursor-ring');
+  const dot = document.getElementById('cursor-dot');
+  if (
+    !ring ||
+    !dot ||
+    !window.matchMedia('(pointer: fine)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
 
-  let tx = window.innerWidth * 0.5;
-  let ty = window.innerHeight * 0.35;
-  let cx = tx;
-  let cy = ty;
+  const rx = gsap.quickTo(ring, 'left', { duration: 0.35, ease: 'power3.out' });
+  const ry = gsap.quickTo(ring, 'top', { duration: 0.35, ease: 'power3.out' });
+  const dx = gsap.quickTo(dot, 'left', { duration: 0.08, ease: 'power2.out' });
+  const dy = gsap.quickTo(dot, 'top', { duration: 0.08, ease: 'power2.out' });
 
   window.addEventListener(
     'pointermove',
     (e) => {
-      tx = e.clientX;
-      ty = e.clientY;
+      rx(e.clientX);
+      ry(e.clientY);
+      dx(e.clientX);
+      dy(e.clientY);
     },
     { passive: true }
   );
 
-  const tick = () => {
-    if (!document.hidden) {
-      cx += (tx - cx) * 0.1;
-      cy += (ty - cy) * 0.1;
-      el.style.setProperty('--cursor-x', `${cx.toFixed(1)}px`);
-      el.style.setProperty('--cursor-y', `${cy.toFixed(1)}px`);
+  document.addEventListener('pointerover', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a, button, .work-row')) {
+      ring.classList.add('is-hovering');
     }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  });
+
+  document.addEventListener('pointerout', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a, button, .work-row')) {
+      ring.classList.remove('is-hovering');
+    }
+  });
 }
 
 export function initChoreography(): void {
   const mm = gsap.matchMedia();
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const heroTl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.0 } });
+    const split = SplitText.create('#hero-title', { type: 'chars', mask: 'chars' });
+    const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
     heroTl
-      .from('.hero-kicker', { y: 14, autoAlpha: 0, duration: 0.7 })
-      .from('.hero-title', { y: 28, autoAlpha: 0, duration: 1.05 }, '-=0.5')
-      .from('.hero-lead', { y: 18, autoAlpha: 0, duration: 0.85 }, '-=0.7')
-      .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.75 }, '-=0.6')
-      .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.8 }, '-=0.4');
+      .from('.hero-kicker', { y: 14, autoAlpha: 0, duration: 0.65 })
+      .from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.032 }, '-=0.45')
+      .from('.hero-lead', { y: 18, autoAlpha: 0, duration: 0.8 }, '-=0.55')
+      .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.7 }, '-=0.5')
+      .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.7 }, '-=0.35');
 
-    ScrollTrigger.batch('.work-row', {
+    gsap.to('.hero-content', {
+      y: -48,
+      autoAlpha: 0.25,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+
+    ScrollTrigger.batch('.work-item', {
       start: 'top 88%',
       once: true,
       onEnter: (batch) => {
@@ -63,34 +91,46 @@ export function initChoreography(): void {
   });
 }
 
-export function animateDrawerOpen(backdrop: HTMLElement, panel: HTMLElement): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function flipWorkToggle(list: HTMLElement, targetItem: HTMLElement, expand: boolean): void {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = list.querySelectorAll('.work-item');
 
-  gsap.killTweensOf([backdrop, panel]);
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-
-  tl.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.28, ease: 'power2.out' })
-    .fromTo(panel, { x: 56, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.48, clearProps: 'transform' }, 0)
-    .from(
-      panel.querySelectorAll('.drawer-header, .drawer-title, .drawer-role, .drawer-summary, .drawer-tags'),
-      { y: 14, autoAlpha: 0, duration: 0.45, stagger: 0.045, clearProps: 'transform,opacity,visibility' },
-      0.12
-    )
-    .from(
-      panel.querySelectorAll('.drawer-arch-node, .drawer-list li, .drawer-actions a'),
-      { y: 10, autoAlpha: 0, duration: 0.38, stagger: 0.035, clearProps: 'transform,opacity,visibility' },
-      0.24
-    );
-}
-
-export function animateDrawerClose(backdrop: HTMLElement, panel: HTMLElement, onDone: () => void): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    onDone();
+  if (reduced) {
+    items.forEach((el) => el.classList.remove('is-expanded'));
+    if (expand) targetItem.classList.add('is-expanded');
+    list.classList.toggle('has-expanded', expand);
     return;
   }
 
-  gsap.killTweensOf([backdrop, panel]);
-  const tl = gsap.timeline({ onComplete: onDone });
-  tl.to(panel, { x: 32, autoAlpha: 0, duration: 0.22, ease: 'power2.in' })
-    .to(backdrop, { autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, 0.04);
+  const state = Flip.getState(items);
+
+  items.forEach((el) => el.classList.remove('is-expanded'));
+  if (expand) targetItem.classList.add('is-expanded');
+  list.classList.toggle('has-expanded', expand);
+
+  Flip.from(state, {
+    duration: 0.56,
+    ease: 'expo.out',
+    nested: true,
+    onComplete: () => ScrollTrigger.refresh(),
+  });
+
+  if (expand) {
+    const dossierParts = targetItem.querySelectorAll(
+      '.dossier-narrative, .dossier-stack-line, .dossier-links, .dossier-layer-row'
+    );
+    gsap.fromTo(
+      dossierParts,
+      { y: 12, autoAlpha: 0 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: 0.48,
+        stagger: 0.04,
+        delay: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,visibility',
+      }
+    );
+  }
 }

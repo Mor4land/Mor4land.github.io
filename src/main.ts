@@ -1,12 +1,7 @@
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
 import { initAmbientCanvas, type AmbientController } from './motion/ambientCanvas';
-import {
-  animateDrawerClose,
-  animateDrawerOpen,
-  initChoreography,
-  initGlobalSpotlight,
-} from './motion/choreography';
+import { flipWorkToggle, initChoreography, initCursorFollower } from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
 
 let currentLang: Lang = (localStorage.getItem('mor4land-lang') as Lang) || 'en';
@@ -14,9 +9,8 @@ if (currentLang !== 'en' && currentLang !== 'ru') {
   currentLang = 'en';
 }
 
-let activeProjectId: string | null = null;
+let expandedId: string | null = null;
 let ambient: AmbientController | null = null;
-let lastFocusedElement: HTMLElement | null = null;
 
 function applyLanguage(lang: Lang): void {
   currentLang = lang;
@@ -34,11 +28,73 @@ function applyLanguage(lang: Lang): void {
   });
 
   renderWorks();
+}
 
-  if (activeProjectId) {
-    const project = projects.find((p) => p.id === activeProjectId);
-    if (project) populateDrawer(project);
+function buildDossier(project: ProjectItem): HTMLElement {
+  const dossier = document.createElement('div');
+  dossier.className = 'work-dossier';
+
+  const grid = document.createElement('div');
+  grid.className = 'dossier-grid';
+
+  // Left: narrative + stack + links
+  const left = document.createElement('div');
+  const narrative = document.createElement('p');
+  narrative.className = 'dossier-narrative';
+  narrative.textContent = project.details[currentLang];
+
+  const stackLine = document.createElement('p');
+  stackLine.className = 'dossier-stack-line';
+  stackLine.textContent = project.stack.join(' · ');
+
+  const links = document.createElement('div');
+  links.className = 'dossier-links';
+
+  if (project.liveUrl) {
+    const liveLink = document.createElement('a');
+    liveLink.href = project.liveUrl;
+    liveLink.target = '_blank';
+    liveLink.rel = 'noopener noreferrer';
+    liveLink.className = 'btn-primary';
+    liveLink.textContent = copy[currentLang]['drawer.live'];
+    links.appendChild(liveLink);
   }
+  if (project.repoUrl) {
+    const repoLink = document.createElement('a');
+    repoLink.href = project.repoUrl;
+    repoLink.target = '_blank';
+    repoLink.rel = 'noopener noreferrer';
+    repoLink.className = project.liveUrl ? 'btn-ghost' : 'btn-primary';
+    repoLink.textContent = copy[currentLang]['drawer.repo'];
+    links.appendChild(repoLink);
+  }
+
+  left.append(narrative, stackLine);
+  if (links.childElementCount > 0) left.appendChild(links);
+
+  // Right: clean System Layers table
+  const layers = document.createElement('div');
+  layers.className = 'dossier-layers';
+
+  project.nodes.forEach((node) => {
+    const row = document.createElement('div');
+    row.className = 'dossier-layer-row';
+
+    const name = document.createElement('span');
+    name.className = 'dossier-layer-name';
+    name.textContent = node.label;
+
+    const detail = document.createElement('span');
+    detail.className = 'dossier-layer-detail';
+    detail.textContent = node.detail[currentLang];
+
+    row.append(name, detail);
+    layers.appendChild(row);
+  });
+
+  grid.append(left, layers);
+  dossier.appendChild(grid);
+  return dossier;
 }
 
 function renderWorks(): void {
@@ -46,14 +102,19 @@ function renderWorks(): void {
   if (!list) return;
 
   list.innerHTML = '';
-  const inspectLabel = copy[currentLang]['works.inspect'];
+  list.classList.toggle('has-expanded', expandedId !== null);
 
   projects.forEach((project) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'work-row';
-    btn.setAttribute('role', 'listitem');
-    btn.dataset.projectId = project.id;
+    const isExpanded = expandedId === project.id;
+    const item = document.createElement('article');
+    item.className = 'work-item';
+    item.classList.toggle('is-expanded', isExpanded);
+    item.setAttribute('role', 'listitem');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'work-row';
+    trigger.setAttribute('aria-expanded', String(isExpanded));
 
     const year = document.createElement('span');
     year.className = 'work-year';
@@ -77,116 +138,41 @@ function renderWorks(): void {
 
     const action = document.createElement('span');
     action.className = 'work-action';
-    action.textContent = inspectLabel;
+    action.textContent = isExpanded
+      ? copy[currentLang]['drawer.close']
+      : copy[currentLang]['works.inspect'];
 
-    btn.append(year, main, summary, action);
-    btn.addEventListener('pointerenter', () => {
+    trigger.append(year, main, summary, action);
+
+    trigger.addEventListener('pointerenter', () => {
       ambient?.setMode(project.defaultEffect);
       ambient?.setHoverIntensity(true);
     });
-    btn.addEventListener('pointerleave', () => {
+    trigger.addEventListener('pointerleave', () => {
       ambient?.setHoverIntensity(false);
     });
-    btn.addEventListener('click', () => openDrawer(project, btn));
-    list.appendChild(btn);
-  });
-}
 
-function populateDrawer(project: ProjectItem): void {
-  const yearEl = document.getElementById('drawer-year');
-  const titleEl = document.getElementById('drawer-title');
-  const roleEl = document.getElementById('drawer-role');
-  const summaryEl = document.getElementById('drawer-summary');
-  const tagsEl = document.getElementById('drawer-tags');
-  const flowEl = document.getElementById('drawer-arch-flow');
-  const listEl = document.getElementById('drawer-list');
-  const actionsEl = document.getElementById('drawer-actions');
+    trigger.addEventListener('click', () => {
+      const nextExpand = expandedId !== project.id;
+      expandedId = nextExpand ? project.id : null;
+      ambient?.setMode(project.defaultEffect);
+      flipWorkToggle(list, item, nextExpand);
 
-  if (!yearEl || !titleEl || !roleEl || !summaryEl || !tagsEl || !flowEl || !listEl || !actionsEl) return;
+      list.querySelectorAll<HTMLButtonElement>('.work-row').forEach((rowBtn) => {
+        const rowItem = rowBtn.closest('.work-item');
+        const active = rowItem?.classList.contains('is-expanded') ?? false;
+        rowBtn.setAttribute('aria-expanded', String(active));
+        const badge = rowBtn.querySelector('.work-action');
+        if (badge) {
+          badge.textContent = active
+            ? copy[currentLang]['drawer.close']
+            : copy[currentLang]['works.inspect'];
+        }
+      });
+    });
 
-  yearEl.textContent = project.year;
-  titleEl.textContent = project.title;
-  roleEl.textContent = project.role[currentLang];
-  summaryEl.textContent = project.details[currentLang];
-
-  tagsEl.innerHTML = '';
-  project.stack.forEach((tech) => {
-    const tag = document.createElement('span');
-    tag.className = 'drawer-tag';
-    tag.textContent = tech;
-    tagsEl.appendChild(tag);
-  });
-
-  flowEl.innerHTML = '';
-  project.nodes.forEach((node, idx) => {
-    const chip = document.createElement('span');
-    chip.className = 'drawer-arch-node';
-    chip.textContent = node.label;
-    flowEl.appendChild(chip);
-
-    if (idx < project.nodes.length - 1) {
-      const arrow = document.createElement('span');
-      arrow.className = 'drawer-arch-arrow';
-      arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = '→';
-      flowEl.appendChild(arrow);
-    }
-  });
-
-  listEl.innerHTML = '';
-  project.highlights[currentLang].forEach((item) => {
-    const li = document.createElement('li');
-    li.textContent = item;
-    listEl.appendChild(li);
-  });
-
-  actionsEl.innerHTML = '';
-  if (project.liveUrl) {
-    const liveLink = document.createElement('a');
-    liveLink.href = project.liveUrl;
-    liveLink.target = '_blank';
-    liveLink.rel = 'noopener noreferrer';
-    liveLink.className = 'btn-primary';
-    liveLink.textContent = copy[currentLang]['drawer.live'];
-    actionsEl.appendChild(liveLink);
-  }
-  if (project.repoUrl) {
-    const repoLink = document.createElement('a');
-    repoLink.href = project.repoUrl;
-    repoLink.target = '_blank';
-    repoLink.rel = 'noopener noreferrer';
-    repoLink.className = project.liveUrl ? 'btn-ghost' : 'btn-primary';
-    repoLink.textContent = copy[currentLang]['drawer.repo'];
-    actionsEl.appendChild(repoLink);
-  }
-}
-
-function openDrawer(project: ProjectItem, trigger: HTMLElement): void {
-  const backdrop = document.getElementById('project-drawer');
-  const panel = backdrop?.querySelector<HTMLElement>('.drawer-panel');
-  if (!backdrop || !panel) return;
-
-  lastFocusedElement = trigger;
-  activeProjectId = project.id;
-  populateDrawer(project);
-
-  backdrop.hidden = false;
-  document.body.classList.add('drawer-open');
-  animateDrawerOpen(backdrop, panel);
-  panel.focus();
-}
-
-function closeDrawer(): void {
-  const backdrop = document.getElementById('project-drawer');
-  const panel = backdrop?.querySelector<HTMLElement>('.drawer-panel');
-  if (!backdrop || !panel || backdrop.hidden) return;
-
-  animateDrawerClose(backdrop, panel, () => {
-    backdrop.hidden = true;
-    document.body.classList.remove('drawer-open');
-    activeProjectId = null;
-    lastFocusedElement?.focus();
-    lastFocusedElement = null;
+    item.append(trigger, buildDossier(project));
+    list.appendChild(item);
   });
 }
 
@@ -208,21 +194,26 @@ function bootstrap(): void {
   const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
   if (worksCanvas) ambient = initAmbientCanvas(worksCanvas);
 
-  initGlobalSpotlight();
+  initCursorFollower();
   initChoreography();
 
   document.getElementById('lang-toggle')?.addEventListener('click', () => {
     applyLanguage(currentLang === 'en' ? 'ru' : 'en');
   });
 
-  const drawerBackdrop = document.getElementById('project-drawer');
-  document.getElementById('drawer-close')?.addEventListener('click', closeDrawer);
-  drawerBackdrop?.addEventListener('click', (e) => {
-    if (e.target === drawerBackdrop) closeDrawer();
-  });
-
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDrawer();
+    if (e.key === 'Escape' && expandedId) {
+      const list = document.getElementById('works-list');
+      const current = list?.querySelector<HTMLElement>('.work-item.is-expanded');
+      if (list && current) {
+        expandedId = null;
+        flipWorkToggle(list, current, false);
+        const btn = current.querySelector<HTMLButtonElement>('.work-row');
+        btn?.setAttribute('aria-expanded', 'false');
+        const badge = btn?.querySelector('.work-action');
+        if (badge) badge.textContent = copy[currentLang]['works.inspect'];
+      }
+    }
   });
 }
 
