@@ -9,9 +9,9 @@
   --text-secondary: #98a2b3;
   --text-tertiary: #6e7889;
 
-  --accent-ice: #5eead4;
-  --accent-ice-dim: rgba(94, 234, 212, 0.13);
-  --accent-ice-border: rgba(94, 234, 212, 0.36);
+  --accent-ice: #f1f5f9;
+  --accent-ice-dim: rgba(226, 232, 240, 0.12);
+  --accent-ice-border: rgba(226, 232, 240, 0.34);
 
   --border-hairline: rgba(232, 236, 242, 0.1);
   --border-strong: rgba(232, 236, 242, 0.22);
