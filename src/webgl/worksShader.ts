@@ -45,14 +45,15 @@ const FRAGMENT_SHADER = `
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
     float t = u_time * 0.08 + u_scroll * 0.25;
-    float mist = fbm(p * 1.9 + vec2(t, -t * 0.5));
-    float band = smoothstep(0.35, 0.85, mist);
+    float mist = fbm(p * 1.6 + vec2(t, -t * 0.5));
+    float band = smoothstep(0.32, 0.88, mist);
 
-    vec3 obsidian = vec3(0.043, 0.047, 0.055);
-    vec3 matteSilver = vec3(0.155, 0.168, 0.190);
-    vec3 base = mix(obsidian, matteSilver, band * 0.42);
+    vec3 obsidian = vec3(0.0431, 0.0471, 0.0549);
+    vec3 matteSilver = vec3(0.095, 0.100, 0.112);
+    float softMask = smoothstep(0.0, 0.35, uv.y) * smoothstep(1.0, 0.65, uv.y);
+    vec3 base = mix(obsidian, matteSilver, band * 0.55 * softMask);
 
-    float grain = (hash(uv * u_resolution + fract(u_time * 0.12) * 29.0) - 0.5) * 0.025;
+    float grain = (hash(uv * u_resolution + fract(u_time * 0.12) * 29.0) - 0.5) * 0.018;
     return base + grain;
   }
 

@@ -293,7 +293,6 @@ button {
 .section {
   position: relative;
   padding-block: var(--section-space);
-  border-top: 1px solid var(--border-hairline);
 }
 
 .section-head {
@@ -759,7 +758,6 @@ button {
   position: relative;
   z-index: 2;
   background-color: var(--bg-obsidian);
-  border-top: 1px solid var(--border-hairline);
   padding-top: clamp(4rem, 9vw, 7rem);
   padding-bottom: 2.5rem;
 }
@@ -819,7 +817,6 @@ button {
 .footer-bottom {
   margin-top: 4rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--border-hairline);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
