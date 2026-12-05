@@ -10,7 +10,6 @@ export const copy: Record<Lang, Record<string, string>> = {
       'Building applications, Telegram bots, backend services, and systems software—from user interfaces to low-level engines.',
     'hero.ctaPrimary': 'Explore Works',
     'hero.ctaSecondary': 'Skills & Stack',
-    'hero.scroll': 'Scroll',
     'works.title': 'Selected Works',
     'works.subtitle':
       'Active bots, production web apps, and systems projects.',
@@ -44,7 +43,6 @@ export const copy: Record<Lang, Record<string, string>> = {
       'Делаю приложения, Telegram-ботов, бэкенд-сервисы и системный софт — от интерфейсов до низкоуровневых движков.',
     'hero.ctaPrimary': 'Смотреть проекты',
     'hero.ctaSecondary': 'Навыки и стек',
-    'hero.scroll': 'Скролл',
     'works.title': 'Проекты',
     'works.subtitle':
       'Работающие боты, веб-приложения и системные проекты.',

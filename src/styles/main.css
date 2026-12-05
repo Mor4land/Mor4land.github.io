@@ -291,24 +291,6 @@ button {
   transform: translateY(-2px);
 }
 
-.hero-scroll-hint {
-  position: absolute;
-  bottom: 2rem;
-  left: var(--gutter);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--text-tertiary);
-  font-size: 0.82rem;
-}
-
-.scroll-line {
-  width: 36px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--accent-ice), transparent);
-}
-
 /* Sections */
 .section {
   position: relative;

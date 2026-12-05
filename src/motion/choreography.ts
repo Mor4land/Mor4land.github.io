@@ -70,6 +70,18 @@ export function initSmoothScroll(): void {
       lenis.scrollTo(target, { offset: 0 });
     });
   });
+
+  // Gentle scroll nudge if visitor stays at top of Hero > 5s
+  const nudgeTimer = window.setTimeout(() => {
+    if (window.scrollY < 20 && !document.hidden) {
+      lenis.scrollTo(Math.round(window.innerHeight * 0.24), { duration: 1.4 });
+    }
+  }, 5000);
+
+  const cancelNudge = () => window.clearTimeout(nudgeTimer);
+  window.addEventListener('wheel', cancelNudge, { once: true, passive: true });
+  window.addEventListener('touchstart', cancelNudge, { once: true, passive: true });
+  window.addEventListener('keydown', cancelNudge, { once: true });
 }
 
 export function initChoreography(): void {
@@ -85,8 +97,7 @@ export function initChoreography(): void {
     heroTl
       .from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.032 })
       .from('.hero-lead', { y: 18, autoAlpha: 0, duration: 0.8 }, '-=0.55')
-      .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.7 }, '-=0.5')
-      .from('.hero-scroll-hint', { autoAlpha: 0, duration: 0.7 }, '-=0.35');
+      .from('.hero-cta-row', { y: 14, autoAlpha: 0, duration: 0.7 }, '-=0.5');
 
     gsap.to('.hero-content', {
       y: -36,
