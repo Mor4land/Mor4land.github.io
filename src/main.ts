@@ -1,7 +1,12 @@
 import { copy, type Lang } from './data/i18n';
 import { projects, type ProjectItem } from './data/projects';
 import { initAmbientCanvas } from './motion/ambientCanvas';
-import { animateDossierContent, initChoreography } from './motion/choreography';
+import {
+  animateDossierContent,
+  animateLanguageSwap,
+  initChoreography,
+  initSmoothScroll,
+} from './motion/choreography';
 import { initHeroShader } from './webgl/heroShader';
 
 let currentLang: Lang = (localStorage.getItem('mor4land-lang') as Lang) || 'en';
@@ -22,6 +27,7 @@ function applyLanguage(lang: Lang): void {
     if (key && dict[key]) el.textContent = dict[key];
   });
 
+  document.getElementById('lang-toggle')?.setAttribute('data-active', lang);
   document.querySelectorAll<HTMLElement>('.lang-option').forEach((opt) => {
     opt.classList.toggle('is-active', opt.dataset.lang === lang);
   });
@@ -201,10 +207,13 @@ function bootstrap(): void {
   const worksCanvas = document.getElementById('works-ambient-canvas') as HTMLCanvasElement | null;
   if (worksCanvas) initAmbientCanvas(worksCanvas);
 
+  initSmoothScroll();
   initChoreography();
 
   document.getElementById('lang-toggle')?.addEventListener('click', () => {
-    applyLanguage(currentLang === 'en' ? 'ru' : 'en');
+    const nextLang: Lang = currentLang === 'en' ? 'ru' : 'en';
+    document.getElementById('lang-toggle')?.setAttribute('data-active', nextLang);
+    animateLanguageSwap(() => applyLanguage(nextLang));
   });
 
   window.addEventListener('keydown', (e) => {

@@ -1,8 +1,34 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+
+export function initSmoothScroll(): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const lenis = new Lenis({
+    duration: 1.15,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const targetId = anchor.getAttribute('href');
+      if (!targetId || targetId === '#') return;
+      const target = document.querySelector<HTMLElement>(targetId);
+      if (!target) return;
+      e.preventDefault();
+      lenis.scrollTo(target, { offset: 0 });
+    });
+  });
+}
 
 export function initChoreography(): void {
   const mm = gsap.matchMedia();
@@ -55,4 +81,42 @@ export function animateDossierContent(item: HTMLElement): void {
     { y: 8 },
     { y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' }
   );
+}
+
+export function animateLanguageSwap(onSwap: () => void): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    onSwap();
+    return;
+  }
+
+  const targets = document.querySelectorAll(
+    '[data-i18n], .work-role, .work-summary, .work-action, .dossier-narrative, .dossier-layer-detail'
+  );
+
+  gsap.killTweensOf(targets);
+  gsap.to(targets, {
+    opacity: 0,
+    y: -3,
+    filter: 'blur(4px)',
+    duration: 0.16,
+    ease: 'power2.in',
+    onComplete: () => {
+      onSwap();
+      const nextTargets = document.querySelectorAll(
+        '[data-i18n], .work-role, .work-summary, .work-action, .dossier-narrative, .dossier-layer-detail'
+      );
+      gsap.fromTo(
+        nextTargets,
+        { opacity: 0, y: 4, filter: 'blur(4px)' },
+        {
+          opacity: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          duration: 0.28,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,filter',
+        }
+      );
+    },
+  });
 }
