@@ -28,35 +28,6 @@ function buildBotPreview(handle: string, title: string, rows: [string, string][]
   return wrap;
 }
 
-function buildVoxelPreview(): HTMLElement {
-  const wrap = el('div', 'preview-mock preview-voxel');
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'voxel-svg');
-  svg.setAttribute('viewBox', '0 0 160 140');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-
-  const faces: [string, string, string][] = [
-    ['80,16 134,46 80,76 26,46', 'rgba(241,245,249,0.14)', 'rgba(241,245,249,0.55)'],
-    ['26,46 80,76 80,126 26,96', 'rgba(241,245,249,0.06)', 'rgba(241,245,249,0.35)'],
-    ['134,46 80,76 80,126 134,96', 'rgba(241,245,249,0.03)', 'rgba(241,245,249,0.28)'],
-  ];
-
-  faces.forEach(([points, fill, stroke]) => {
-    const poly = document.createElementNS(ns, 'polygon');
-    poly.setAttribute('points', points);
-    poly.setAttribute('fill', fill);
-    poly.setAttribute('stroke', stroke);
-    poly.setAttribute('stroke-width', '1.3');
-    svg.appendChild(poly);
-  });
-
-  const label = el('span', 'preview-voxel-label', 'bevy_ecs · worldgen · glam');
-  wrap.append(svg, label);
-  return wrap;
-}
-
 function buildWebPreview(domain: string, subtitle: string): HTMLElement {
   const wrap = el('div', 'preview-mock preview-web');
   const bar = el('div', 'preview-topbar');
@@ -102,8 +73,11 @@ export function buildProjectPreview(project: ProjectItem, lang: Lang): HTMLEleme
           ? [['08:30 — 10:05', 'Ауд. 304'], ['10:15 — 11:50', 'Ауд. 211'], ['12:10 — 13:45', 'Ауд. 113']]
           : [['08:30 — 10:05', 'Room 304'], ['10:15 — 11:50', 'Room 211'], ['12:10 — 13:45', 'Room 113']]
       );
-    case 'mcrs':
-      return buildVoxelPreview();
+    case 'mor4land-dl':
+      return buildWebPreview(
+        'dl.mor4land.xyz',
+        lang === 'ru' ? 'Видео и музыка' : 'Media Downloader'
+      );
     default:
       return buildWebPreview('mor4land.xyz', project.title);
   }
