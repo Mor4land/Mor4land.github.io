@@ -56,6 +56,7 @@ export const projects: ProjectItem[] = [
     liveUrl: 'https://app.miragediary.space',
     botUrl: 'https://t.me/mydiaryschool_bot',
     botLabel: '@mydiaryschool_bot',
+    previewImage: '/previews/miragediary-preview.png',
   },
   {
     id: 'schedule113',
@@ -125,5 +126,6 @@ export const projects: ProjectItem[] = [
     liveUrl: 'https://dl.mor4land.xyz',
     botUrl: 'https://t.me/downloadAnyth1ng_bot',
     botLabel: '@downloadAnyth1ng_bot',
+    previewImage: '/previews/dl-preview.png',
   },
 ];
