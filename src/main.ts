@@ -53,23 +53,36 @@ function buildDossier(project: ProjectItem): HTMLElement {
   const links = document.createElement('div');
   links.className = 'dossier-links';
 
-  if (project.botUrl) {
+  const preferLive = project.primaryLink === 'live' && Boolean(project.liveUrl);
+
+  const appendBot = (isPrimary: boolean) => {
+    if (!project.botUrl) return;
     const botLink = document.createElement('a');
     botLink.href = project.botUrl;
     botLink.target = '_blank';
     botLink.rel = 'noopener noreferrer';
-    botLink.className = 'btn-primary';
+    botLink.className = isPrimary ? 'btn-primary' : 'btn-ghost';
     botLink.textContent = project.botLabel ?? copy[currentLang]['drawer.bot'];
     links.appendChild(botLink);
-  }
-  if (project.liveUrl) {
+  };
+
+  const appendLive = (isPrimary: boolean) => {
+    if (!project.liveUrl) return;
     const liveLink = document.createElement('a');
     liveLink.href = project.liveUrl;
     liveLink.target = '_blank';
     liveLink.rel = 'noopener noreferrer';
-    liveLink.className = project.botUrl ? 'btn-ghost' : 'btn-primary';
+    liveLink.className = isPrimary ? 'btn-primary' : 'btn-ghost';
     liveLink.textContent = copy[currentLang]['drawer.live'];
     links.appendChild(liveLink);
+  };
+
+  if (preferLive) {
+    appendLive(true);
+    appendBot(false);
+  } else {
+    appendBot(true);
+    appendLive(Boolean(!project.botUrl));
   }
   if (project.repoUrl) {
     const repoLink = document.createElement('a');

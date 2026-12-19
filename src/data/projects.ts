@@ -19,6 +19,7 @@ export interface ProjectItem {
   botUrl?: string;
   botLabel?: string;
   previewImage?: string;
+  primaryLink?: 'live' | 'bot';
 }
 
 export const projects: ProjectItem[] = [
@@ -127,5 +128,6 @@ export const projects: ProjectItem[] = [
     botUrl: 'https://t.me/downloadAnyth1ng_bot',
     botLabel: '@downloadAnyth1ng_bot',
     previewImage: '/previews/dl-preview.png',
+    primaryLink: 'live',
   },
 ];
