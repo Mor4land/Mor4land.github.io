@@ -106,8 +106,8 @@ export const projects: ProjectItem[] = [
       ru: 'Быстрый веб-инструмент для скачивания видео и музыки с YouTube, SoundCloud, TikTok, Instagram и ещё 1000+ сайтов с живым SSE-прогрессом и без рекламы.',
     },
     details: {
-      en: 'Centered React + TypeScript web interface at dl.mor4land.xyz backed by a FastAPI + yt-dlp + ffmpeg engine (up to 500 MB, stream-copy audio, cover art). Also ships with a lightweight Telegram bot on the same core.',
-      ru: 'Интерфейс на React + TypeScript на dl.mor4land.xyz поверх FastAPI + yt-dlp + ffmpeg (до 500 МБ, быстрый oEmbed-поиск, stream-copy аудио и обложки). Рядом работает лёгкий Telegram-бот на том же ядре.',
+      en: 'Centered React + TypeScript web interface at dl.mor4land.xyz backed by a FastAPI + yt-dlp + ffmpeg engine (up to 500 MB, stream-copy audio, cover art).',
+      ru: 'Интерфейс на React + TypeScript на dl.mor4land.xyz поверх FastAPI + yt-dlp + ffmpeg (до 500 МБ, быстрый oEmbed-поиск, stream-copy аудио и обложки).',
     },
     stack: ['React', 'TypeScript', 'FastAPI', 'yt-dlp', 'ffmpeg', 'SSE'],
     nodes: [
@@ -125,8 +125,6 @@ export const projects: ProjectItem[] = [
       },
     ],
     liveUrl: 'https://dl.mor4land.xyz',
-    botUrl: 'https://t.me/downloadAnyth1ng_bot',
-    botLabel: '@downloadAnyth1ng_bot',
     previewImage: '/previews/dl-preview.png',
     primaryLink: 'live',
   },
