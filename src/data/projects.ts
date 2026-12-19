@@ -97,26 +97,26 @@ export const projects: ProjectItem[] = [
     year: '2026',
     title: 'mor4land /dl',
     role: {
-      en: 'Media Downloader · Web & Telegram Bot',
-      ru: 'Загрузчик медиа · Веб и Telegram-бот',
+      en: 'Web App · Media Downloader',
+      ru: 'Веб-сервис · Загрузчик медиа',
     },
     summary: {
-      en: 'Fast downloader for YouTube, SoundCloud, TikTok, Instagram and 1000+ sites with live SSE progress and a companion Telegram bot.',
-      ru: 'Быстрый загрузчик для YouTube, SoundCloud, TikTok, Instagram и ещё 1000+ сайтов с живым SSE-прогрессом и Telegram-ботом.',
+      en: 'Fast web tool for downloading video and audio from YouTube, SoundCloud, TikTok, Instagram and 1000+ sites with live SSE progress and no ads.',
+      ru: 'Быстрый веб-инструмент для скачивания видео и музыки с YouTube, SoundCloud, TikTok, Instagram и ещё 1000+ сайтов с живым SSE-прогрессом и без рекламы.',
     },
     details: {
-      en: 'Built on a shared async yt-dlp + ffmpeg core powering both the React + TypeScript web interface on dl.mor4land.xyz (up to 500 MB) and the @downloadAnyth1ng_bot Telegram client.',
-      ru: 'Построен на общем асинхронном ядре yt-dlp + ffmpeg: один движок обслуживает веб-интерфейс на React + TypeScript (dl.mor4land.xyz, до 500 МБ) и Telegram-бота @downloadAnyth1ng_bot.',
+      en: 'Centered React + TypeScript web interface at dl.mor4land.xyz backed by a FastAPI + yt-dlp + ffmpeg engine (up to 500 MB, stream-copy audio, cover art). Also ships with a lightweight Telegram bot on the same core.',
+      ru: 'Интерфейс на React + TypeScript на dl.mor4land.xyz поверх FastAPI + yt-dlp + ffmpeg (до 500 МБ, быстрый oEmbed-поиск, stream-copy аудио и обложки). Рядом работает лёгкий Telegram-бот на том же ядре.',
     },
-    stack: ['Python', 'FastAPI', 'aiogram', 'React', 'TypeScript', 'yt-dlp', 'ffmpeg'],
+    stack: ['React', 'TypeScript', 'FastAPI', 'yt-dlp', 'ffmpeg', 'SSE'],
     nodes: [
       {
         label: 'dl.mor4land.xyz',
         detail: { en: 'React + TypeScript UI with live SSE progress bar', ru: 'React + TypeScript UI с живым SSE-прогрессом' },
       },
       {
-        label: '@downloadAnyth1ng_bot',
-        detail: { en: 'Telegram bot frontend on the same core', ru: 'Telegram-бот поверх того же ядра' },
+        label: 'FastAPI + SSE',
+        detail: { en: 'Streaming job status, limits & automatic cleanup', ru: 'Потоковый прогресс задач, лимиты и автоочистка' },
       },
       {
         label: 'yt-dlp + ffmpeg',
