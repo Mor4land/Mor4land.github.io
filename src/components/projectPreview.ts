@@ -104,9 +104,7 @@ export function buildProjectPreview(project: ProjectItem, lang: Lang): HTMLEleme
       );
     case 'mcrs':
       return buildVoxelPreview();
-    case 'miragevisuals-site':
-      return buildWebPreview('project-v6ks2.vercel.app', 'MirageVisuals');
     default:
-      return buildWebPreview('mor4land/miragestudio', 'miragestudio');
+      return buildWebPreview('mor4land.xyz', project.title);
   }
 }
